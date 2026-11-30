@@ -285,7 +285,7 @@ function pickVoice(){
        || vs.find(v => /en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
 }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-function say(text, rate = 0.85){
+function tts(text, rate = 0.85){
   if (!('speechSynthesis' in window)) { toast('This browser can’t speak words out loud'); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -294,7 +294,36 @@ function say(text, rate = 0.85){
   speechSynthesis.speak(u);
 }
 const letterNames = w => w.split('').map(c => c === ' ' ? 'space' : c === '-' ? 'hyphen' : c.toUpperCase()).join(', ');
-const spellOut = w => say(letterNames(w), 0.6);
+
+/* Recorded voice (natural AI voice "Heart"), with the browser voice as a backup */
+const AUDIO = /^https?:$/.test(location.protocol) ? '/spellingbee/audio/' : 'audio/';
+const player = new Audio(); player.preload = 'auto';
+let seqToken = null;
+function stopAudio(){ seqToken = null; try { player.pause(); } catch(e) {} if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+function playClips(clips, opts = {}){
+  stopAudio();
+  const token = {}; seqToken = token;
+  const rate = opts.rate || 1, gap = opts.gap || 0;
+  let i = 0;
+  const fallback = () => { if (seqToken !== token) return; seqToken = null; if (opts.fallback) tts(opts.fallback, opts.fallbackRate || 0.85); };
+  player.onended = () => { if (seqToken === token) setTimeout(next, gap); };
+  player.onerror = fallback;
+  function next(){
+    if (seqToken !== token || i >= clips.length) return;
+    player.src = AUDIO + clips[i++] + '.mp3';
+    player.defaultPlaybackRate = rate; player.playbackRate = rate;
+    try { player.preservesPitch = true; } catch(e) {}
+    const pr = player.play();
+    if (pr && pr.catch) pr.catch(err => { if (err && err.name !== 'NotAllowedError' && err.name !== 'AbortError') fallback(); });
+  }
+  next();
+}
+const say = t => tts(t);
+const sayWord = (w, slow) => playClips(['w/' + w.n], {rate: slow ? 0.72 : 1, fallback: w.w, fallbackRate: slow ? 0.5 : 0.85});
+const sayDef = (w, intro) => playClips((intro ? ['p/defis'] : []).concat('d/' + w.n), {gap: 150, fallback: (intro ? 'The definition is: ' : '') + speakDef(w)});
+const letterClip = c => c === ' ' ? 'space' : c === '-' ? 'hyphen' : c === 'é' ? 'eacute' : c === 'ñ' ? 'ntilde' : c;
+const spellOut = w => playClips(w.w.toLowerCase().split('').map(c => 'l/' + letterClip(c)), {gap: 180, fallback: letterNames(w.w), fallbackRate: 0.6});
+const sayPhrase = (key, text) => playClips(['p/' + key], {fallback: text});
 
 /* ---------- actions (event delegation) ---------- */
 const ACT = {};
@@ -307,7 +336,7 @@ app.addEventListener('click', e => {
 
 /* ================= HOME ================= */
 function home(){
-  speechSynthesis && speechSynthesis.cancel && speechSynthesis.cancel();
+  stopAudio();
   app.innerHTML = `
   <header class="hero">${BEE()}
     <h1>${esc(S.name)}’s Spelling Bee</h1>
@@ -370,7 +399,7 @@ function startGame(type, src = 'level'){
 }
 ACT.play = d => startGame(d.type, d.src || 'level');
 ACT.again = () => startGame(G.type, G.src);
-ACT.quitGame = () => { speechSynthesis.cancel(); studentHome(); };
+ACT.quitGame = () => { stopAudio(); studentHome(); };
 
 function shell(inner){
   const dots = G.list.map((_, i) => {
@@ -398,13 +427,15 @@ function finishQ(ok, stars){
 }
 const starStr = k => k ? '⭐'.repeat(k) : '';
 const PRAISE = ['Yes!','Awesome!','You got it!','Super!','Buzz-tastic!','Great job!','Perfect!','Wow!'];
-const praise = () => PRAISE[Math.floor(Math.random() * PRAISE.length)];
+let PR = 0;
+const praise = () => { PR = Math.floor(Math.random() * PRAISE.length); return PRAISE[PR]; };
+const sayPraise = () => sayPhrase('praise' + PR, PRAISE[PR]);
 function nextBtn(){ const last = G.i >= G.list.length - 1; return `<button class="btn primary big" id="nextBtn" data-act="next">${last ? 'See my stars ⭐' : 'Next word →'}</button>`; }
 ACT.next = () => { G.i++; if (G.i >= G.list.length) results(); else question(); };
-ACT.sayWord = () => say(cur().w);
-ACT.sayWordSlow = () => say(cur().w, 0.5);
-ACT.sayDef = () => say(speakDef(cur()));
-ACT.spellOut = () => spellOut(cur().w);
+ACT.sayWord = () => sayWord(cur());
+ACT.sayWordSlow = () => sayWord(cur(), true);
+ACT.sayDef = () => sayDef(cur());
+ACT.spellOut = () => spellOut(cur());
 const lettersHTML = (s, cls = '') => `<div class="letters ${cls}">${s.split('').map((c, i) => `<span class="${c === ' ' ? 'sp' : ''}" style="animation-delay:${i * .06}s">${esc(c)}</span>`).join('')}</div>`;
 
 /* --- Listen & Spell --- */
@@ -424,7 +455,7 @@ function qSpell(){
     <div class="feedback" id="fb"></div>`);
   $('#spellForm').addEventListener('submit', e => { e.preventDefault(); checkSpell(); });
   $('#ans').focus();
-  say(w.w);
+  sayWord(w);
 }
 ACT.hint = () => {
   if (G.done) return;
@@ -446,7 +477,7 @@ function checkSpell(){
     finishQ(true, stars);
     inp.disabled = true; $('#hintBtn').style.display = 'none';
     fb.innerHTML = `<div class="fb good"><b>${praise()}</b> ${starStr(stars)}${lettersHTML(w.w, 'reveal')}</div>${nextBtn()}`;
-    say(praise()); confetti(14);
+    sayPraise(); confetti(14);
     $('#nextBtn').focus();
   } else {
     G.tries++;
@@ -456,14 +487,14 @@ function checkSpell(){
       fb.innerHTML = `<div class="fb bad"><b>So close! Try one more time.</b><div class="letters">${cmp}</div>
         <div style="margin-top:8px;font-size:1rem">Green letters are in the right spot. The word has <b>${target.replace(/[ -]/g, '').length}</b> letters.</div></div>`;
       $('#qcard').classList.add('shake'); setTimeout(() => $('#qcard') && $('#qcard').classList.remove('shake'), 450);
-      inp.select(); say('Try again');
+      inp.select(); sayPhrase('tryagain', 'Try again');
     } else {
       finishQ(false, 0);
       inp.disabled = true; $('#hintBtn').style.display = 'none';
       fb.innerHTML = `<div class="fb info"><b>Here’s how to spell it:</b>${lettersHTML(w.w, 'reveal')}
         <div style="margin-top:8px;font-size:1rem">It’s saved in your Tricky Words so you can practice it again.</div></div>
         <div class="row"><button class="btn" data-act="spellOut">🔊 Spell it out loud</button>${nextBtn()}</div>`;
-      spellOut(w.w);
+      spellOut(w);
     }
   }
 }
@@ -483,7 +514,7 @@ function qMeaning(){
     <button class="chip-btn" data-act="sayDef">🔊 Read it to me</button>
     <div class="options">${opts.map(o => `<button class="opt" data-act="pick" data-n="${o.n}">${esc(o.w)}</button>`).join('')}</div>
     <div class="feedback" id="fb"></div>`);
-  say(speakDef(w));
+  sayDef(w);
 }
 ACT.pick = (d, b) => {
   if (G.done) return;
@@ -495,12 +526,12 @@ ACT.pick = (d, b) => {
     b.classList.add('right');
     document.querySelectorAll('.opt').forEach(o => o.disabled = true);
     $('#fb').innerHTML = `<div class="fb good"><b>${praise()}</b> “${esc(w.w)}” is the word. ${starStr(stars)}</div>${nextBtn()}`;
-    say(w.w); confetti(14);
+    sayWord(w); confetti(14);
   } else {
     G.tries++;
     b.classList.add('wrong'); b.disabled = true;
     $('#fb').innerHTML = `<div class="fb bad"><b>Not that one. Try again!</b></div>`;
-    say('Try again');
+    sayPhrase('tryagain', 'Try again');
   }
 };
 
@@ -520,7 +551,7 @@ function qScramble(){
     <div class="row" id="scrTools"><button class="chip-btn" data-act="undo">⌫ Undo</button><button class="chip-btn" data-act="clearTiles">↺ Start over</button><button class="chip-btn" data-act="shint">💡 Hint</button></div>
     <div class="feedback" id="fb"></div>`);
   drawScramble();
-  say(w.w);
+  sayWord(w);
 }
 function drawScramble(marks){
   const n = G.target.length;
@@ -559,7 +590,7 @@ function checkScramble(){
     drawScramble(G.target.split('').map(() => 'g'));
     $('#tiles').style.display = 'none'; $('#scrTools').style.display = 'none';
     $('#fb').innerHTML = `<div class="fb good"><b>${praise()}</b> You spelled <b>${esc(w.w)}</b>! ${starStr(stars)}</div>${nextBtn()}`;
-    say(w.w); confetti(14);
+    sayWord(w); confetti(14);
     return;
   }
   G.tries++;
@@ -576,12 +607,12 @@ function checkScramble(){
       $('#tiles').style.display = 'none'; $('#scrTools').style.display = 'none';
       $('#fb').innerHTML = `<div class="fb info"><b>Here’s the word: ${esc(w.w)}</b><div style="margin-top:6px;font-size:1rem">It’s saved in your Tricky Words.</div></div>
         <div class="row"><button class="btn" data-act="spellOut">🔊 Spell it out loud</button>${nextBtn()}</div>`;
-      G.locked = false; spellOut(w.w);
+      G.locked = false; spellOut(w);
     }, 900);
     return;
   }
   $('#fb').innerHTML = `<div class="fb bad"><b>Almost!</b> ${k ? 'The green letters are right. Keep going!' : 'Try a different first letter.'}</div>`;
-  say('Almost!');
+  sayPhrase('almost', 'Almost!');
   G.locked = true;
   setTimeout(() => { G.locked = false; if (G.done) return; $('#slots').classList.remove('shake'); G.picked = G.picked.slice(0, k); drawScramble(); }, 1100);
 }
@@ -589,7 +620,8 @@ function checkScramble(){
 /* --- results --- */
 function results(){
   const ok = G.results.filter(r => r.ok).length, n = G.results.length, max = n * 3;
-  const msg = ok / n >= .9 ? 'Amazing! You’re a spelling superstar!' : ok / n >= .6 ? 'Great work! Keep buzzing!' : 'Nice practice! Every try makes you stronger.';
+  const rk = ok / n >= .9 ? 'res_hi' : ok / n >= .6 ? 'res_mid' : 'res_lo';
+  const msg = {res_hi:'Amazing! You’re a spelling superstar!', res_mid:'Great work! Keep buzzing!', res_lo:'Nice practice! Every try makes you stronger.'}[rk];
   app.innerHTML = `
   <div class="topbar"><button class="icon-btn" data-act="studentHome" aria-label="Back">←</button><div class="grow"></div><div class="pill honey">⭐ ${S.stars} total</div></div>
   <div class="card q">
@@ -600,10 +632,10 @@ function results(){
     <div class="word-list">${G.results.map(r => { const w = BY_N[r.n]; return `<div class="wl-item"><span>${r.ok ? '✅' : '💪'}</span><b>${esc(w.w)}</b><button class="chip-btn" data-act="sayN" data-n="${w.n}" aria-label="Hear ${esc(w.w)}">🔊</button></div>`; }).join('')}</div>
     <div class="row"><button class="btn primary big" data-act="again">Play again</button><button class="btn big" data-act="studentHome">Pick another game</button></div>
   </div>`;
-  confetti(40); say(msg);
+  confetti(40); sayPhrase(rk, msg);
   window.scrollTo(0, 0);
 }
-ACT.sayN = d => say(BY_N[d.n].w);
+ACT.sayN = d => sayWord(BY_N[d.n]);
 
 /* ================= MODERATOR ================= */
 function modSetup(){
@@ -629,7 +661,7 @@ function modSetup(){
       <label class="check"><input type="checkbox" id="mCover" ${P.cover ? 'checked' : ''}> Cover the word (tap it to peek)</label>
     </div>
     <button class="btn primary big" data-act="modStart">Start the bee 🎤</button>
-    <p class="notice">🗣️ The computer voice says most words well, but it can stumble on names, places and words from other languages (like <i>Aeolus</i> or <i>Bildungsroman</i>). For those, read the word yourself. The real bee’s official pronunciations are at merriam-webster.com.</p>
+    <p class="notice">🗣️ Words are read by a natural-sounding AI voice. It gets nearly all of them right, but for a tricky name or foreign word, the bee’s official pronunciation is at merriam-webster.com.</p>
   </div>`;
   window.scrollTo(0, 0);
 }
@@ -693,13 +725,13 @@ function modRun(speak){
     <label class="check"><input type="checkbox" id="runAuto" ${M.auto ? 'checked' : ''}> Say new words automatically</label>
   </div>
   <p class="tip keys">Shortcuts: <kbd>S</kbd> say · <kbd>D</kbd> definition · <kbd>P</kbd> part of speech · <kbd>L</kbd> spell it out · <kbd>C</kbd> correct · <kbd>X</kbd> missed · <kbd>K</kbd> skip · <kbd>N</kbd> next</p>`;
-  if (speak && M.auto && !judged) say(w.w, 0.8);
+  if (speak && M.auto && !judged) sayWord(w);
 }
 const modW = () => BY_N[S.mod.queue[S.mod.pos]];
-ACT.modSay = () => say(modW().w, 0.8);
-ACT.modDef = () => say('The definition is: ' + speakDef(modW()));
-ACT.modPos = () => say('It is a ' + modW().p.replace('geographical entry', 'place name') + '.');
-ACT.modSpell = () => spellOut(modW().w);
+ACT.modSay = () => sayWord(modW());
+ACT.modDef = () => sayDef(modW(), true);
+ACT.modPos = () => { const p = modW().p.replace('geographical entry', 'place name'); sayPhrase('pos_' + p.replace(' ', '_'), `It is ${/^[aei]/.test(p) ? 'an' : 'a'} ${p}.`); };
+ACT.modSpell = () => spellOut(modW());
 ACT.peek = () => { const el = $('#modWord'); if (el && el.classList.contains('covered')) el.classList.toggle('peek'); };
 function modAdvance(){
   const M = S.mod; M.pos++; M.state = 'ask'; save();
@@ -730,7 +762,7 @@ ACT.modEnd = () => { modSummary(); };
 let LAST = null;
 function modSummary(){
   const M = S.mod; LAST = M; S.mod = null; save();
-  speechSynthesis.cancel();
+  stopAudio();
   const asked = M.ok.length + M.miss.length;
   const pct = asked ? Math.round(M.ok.length / asked * 100) : 0;
   const out = M.limit && M.miss.length >= M.limit;
