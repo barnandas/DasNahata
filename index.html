@@ -12,11 +12,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --accent: #1F4FD8;
-    --ink: #16181D;
-    --muted: #4A505C;
-    --bg: #F6F7F9;
-    --line: #E4E7EC;
+    --accent: #6B5BC4;
+    --accent-dark: #463A94;
+    --lavender: #E4DFF8;
+    --mint: #CBECDF;
+    --mint-dark: #21604A;
+    --ink: #221F2E;
+    --muted: #57526A;
+    --bg: #F7F5FC;
+    --line: #E7E2F3;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
@@ -46,7 +50,7 @@
   .copy { flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
   .pill {
     align-self: flex-start; display: flex; align-items: center; gap: 8px;
-    padding: 6px 12px; border-radius: 999px; background: #E8EEFC; color: var(--accent);
+    padding: 6px 12px; border-radius: 999px; background: var(--lavender); color: var(--accent-dark);
     font-size: 13px; font-weight: 600;
   }
   .pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: block; }
@@ -59,7 +63,7 @@
     padding: 12px 18px; border-radius: 12px; background: var(--accent); color: #FFFFFF;
     font-size: 15px; font-weight: 600; text-decoration: none;
   }
-  .cta:hover { background: #1A43B8; }
+  .cta:hover { background: #5747AE; }
   .cta:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   .lede { margin: 0; font-size: 18px; line-height: 1.6; color: var(--muted); max-width: 500px; }
 
@@ -69,7 +73,7 @@
   }
   .tile {
     position: relative; overflow: hidden; margin: 0;
-    border-radius: 24px; padding: 16px; background: #E4E7EC;
+    border-radius: 24px; padding: 16px; background: var(--lavender);
     display: flex; align-items: flex-end; min-height: 182px;
   }
   .tile img {
@@ -82,9 +86,9 @@
     padding: 8px 12px; border-radius: 10px; background: #FFFFFF;
     font-size: 13px; font-weight: 600;
   }
-  .t1 figcaption { color: #2A3F7A; }
-  .t2 figcaption { color: #7A3A1E; }
-  .t3 figcaption { color: #1E5A38; }
+  .t1 figcaption { color: var(--accent-dark); }
+  .t2 figcaption { color: var(--mint-dark); }
+  .t3 figcaption { color: #8A3A5C; }
 
   .projects { padding-top: 8px; padding-bottom: 64px; }
   .projects h2 {
@@ -98,14 +102,14 @@
     color: inherit; text-decoration: none;
     transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
   }
-  .card:hover { transform: translateY(-2px); border-color: #C9D3EA; box-shadow: 0 10px 28px rgba(22, 24, 29, .08); }
+  .card:hover { transform: translateY(-2px); border-color: #CFC6F0; box-shadow: 0 10px 28px rgba(70, 58, 148, .10); }
   .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   .card .icon {
     width: 48px; height: 48px; border-radius: 14px;
     display: flex; align-items: center; justify-content: center;
   }
-  .card .icon.blue { background: #DCE5FA; color: #2A3F7A; }
-  .card .icon.warm { background: #FBE6DC; color: #7A3A1E; }
+  .card .icon.lavender { background: var(--lavender); color: var(--accent-dark); }
+  .card .icon.mint { background: var(--mint); color: var(--mint-dark); }
   .card h3 { margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 20px; font-weight: 700; }
   .card p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--muted); }
   .card .go { margin-top: auto; font-size: 14px; font-weight: 600; color: var(--accent); }
@@ -161,7 +165,7 @@
   <h2 id="projects-title">Projects</h2>
   <div class="cards">
     <a class="card" href="/spellingbee">
-      <span class="icon blue" aria-hidden="true">
+      <span class="icon lavender" aria-hidden="true">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2"/><path d="M8 8h7M8 12h5"/></svg>
       </span>
       <h3>Aara's Spelling Bee</h3>
@@ -169,7 +173,7 @@
       <span class="go">Play →</span>
     </a>
     <a class="card" href="/bollywood-song-challenge">
-      <span class="icon warm" aria-hidden="true">
+      <span class="icon mint" aria-hidden="true">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
       </span>
       <h3>Bollywood Song Challenge</h3>
