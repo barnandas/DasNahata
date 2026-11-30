@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aara's Spelling Bee</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%9D%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --honey:#F6B915;--honey-d:#D98E04;--honey-l:#FFF0C2;
+  --cream:#FFF8E6;--paper:#FFFFFF;--ink:#3A2A17;--ink2:#7A6652;
+  --leaf:#1F9D5C;--leaf-d:#157A46;--leaf-l:#DDF5E7;
+  --berry:#E0464B;--berry-d:#B8323A;--berry-l:#FDE4E4;
+  --sky:#3D7FE0;--sky-l:#E3EEFD;--lav:#7C5CE0;--lav-l:#EEE8FD;
+  --line:#EADBB8;--r:24px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:'Fredoka',ui-rounded,'Nunito','Segoe UI',system-ui,sans-serif;
+  color:var(--ink);min-height:100vh;-webkit-tap-highlight-color:transparent;
+  background:var(--cream) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23F3E4C0' stroke-width='2'/%3E%3C/svg%3E");
+}
+#app{max-width:880px;margin:0 auto;padding:18px 16px 70px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:disabled{cursor:default}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+.muted{color:var(--ink2)}
+.center{text-align:center}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.stack{display:grid;gap:14px}
+
+/* buttons */
+.btn{padding:14px 24px;border-radius:999px;font-weight:600;font-size:1.12rem;background:var(--paper);
+  box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px var(--line),0 1px 0 var(--line)}
+.btn.primary{background:var(--honey);box-shadow:0 4px 0 var(--honey-d)}
+.btn.primary:active{box-shadow:0 1px 0 var(--honey-d)}
+.btn.good{background:var(--leaf);color:#fff;box-shadow:0 4px 0 var(--leaf-d)}
+.btn.bad{background:var(--berry);color:#fff;box-shadow:0 4px 0 var(--berry-d)}
+.btn.small{padding:9px 16px;font-size:.98rem}
+.btn.big{padding:18px 30px;font-size:1.3rem}
+.chip-btn{padding:9px 15px;border-radius:999px;background:var(--paper);font-weight:500;font-size:1rem;
+  box-shadow:inset 0 0 0 2px var(--line)}
+.chip-btn:active{background:var(--honey-l)}
+.icon-btn{width:46px;height:46px;border-radius:50%;background:var(--paper);font-size:1.2rem;font-weight:600;
+  box-shadow:inset 0 0 0 2px var(--line);flex:none}
+.link{color:var(--ink2);text-decoration:underline;text-underline-offset:3px;font-size:1rem;padding:6px}
+kbd{font-family:inherit;font-size:.8em;background:var(--paper);border-radius:6px;padding:1px 6px;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink2)}
+
+/* cards */
+.card{background:var(--paper);border-radius:var(--r);padding:26px 22px;box-shadow:0 2px 0 var(--line),0 10px 30px -18px rgba(90,60,10,.35)}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.topbar .grow{flex:1}
+.pill{background:var(--paper);border-radius:999px;padding:9px 16px;font-weight:600;box-shadow:inset 0 0 0 2px var(--line);white-space:nowrap}
+.pill.honey{background:var(--honey-l);box-shadow:inset 0 0 0 2px #F5D97A}
+
+/* home */
+.hero{text-align:center;padding:18px 0 26px}
+.hero h1{font-size:clamp(2rem,6vw,3rem);margin-top:6px}
+.hero p{font-size:1.15rem;margin-top:6px}
+.bee{width:130px;height:auto;animation:float 3s ease-in-out infinite}
+.bee.sm{width:64px}
+@keyframes float{50%{transform:translateY(-8px) rotate(-3deg)}}
+.mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.mode{display:grid;gap:6px;justify-items:start;text-align:left;padding:26px 24px;border-radius:var(--r);background:var(--paper);
+  box-shadow:inset 0 0 0 3px var(--line),0 6px 0 var(--line);transition:transform .1s}
+.mode:active{transform:translateY(4px);box-shadow:inset 0 0 0 3px var(--line),0 2px 0 var(--line)}
+.mode .em{font-size:2.6rem;line-height:1}
+.mode b{font-size:1.6rem}
+.mode span:last-child{color:var(--ink2);font-size:1.05rem}
+.mode.student{background:var(--honey-l);box-shadow:inset 0 0 0 3px #F5D97A,0 6px 0 #EBC655}
+.mode.moderator{background:var(--sky-l);box-shadow:inset 0 0 0 3px #BCD3F7,0 6px 0 #A9C4EE}
+.foot{margin-top:26px;text-align:center;display:grid;gap:8px}
+
+/* student home */
+.hello{display:flex;align-items:center;gap:14px;margin:4px 0 18px}
+.hello h2{font-size:clamp(1.6rem,5vw,2.2rem)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+.lvl{padding:14px 10px;border-radius:18px;background:var(--paper);box-shadow:inset 0 0 0 2.5px var(--line);display:grid;gap:4px;text-align:center}
+.lvl b{font-size:1.2rem}
+.lvl small{color:var(--ink2);font-size:.85rem}
+.lvl.on{background:var(--honey);box-shadow:inset 0 0 0 2.5px var(--honey-d)}
+.lvl.on small{color:var(--ink)}
+.bar{height:8px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--leaf);border-radius:99px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.game{display:grid;gap:6px;justify-items:center;text-align:center;padding:22px 14px;border-radius:var(--r);color:#fff;transition:transform .1s}
+.game:active{transform:translateY(4px)}
+.game .em{font-size:2.6rem;line-height:1.1}
+.game b{font-size:1.35rem}
+.game span:last-child{opacity:.92;font-size:.98rem}
+.g-spell{background:var(--sky);box-shadow:0 6px 0 #2C62B3}
+.g-mean{background:var(--lav);box-shadow:0 6px 0 #5C41B3}
+.g-scram{background:var(--leaf);box-shadow:0 6px 0 var(--leaf-d)}
+.g-trick{background:var(--berry);box-shadow:0 6px 0 var(--berry-d)}
+.game:disabled{background:#CFC3AE;box-shadow:0 6px 0 #B3A68E}
+.section-title{font-size:1.15rem;margin:24px 0 10px;color:var(--ink2);font-weight:600}
+
+/* game */
+.dots{flex:1;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dot.now{background:var(--honey);transform:scale(1.25)}
+.dot.ok{background:var(--leaf)}
+.dot.miss{background:var(--berry)}
+.q{display:grid;gap:16px;justify-items:center;text-align:center}
+.prompt-title{font-size:1.35rem;font-weight:600}
+.big-speak{width:120px;height:120px;border-radius:50%;background:var(--honey);font-size:3.2rem;box-shadow:0 6px 0 var(--honey-d);transition:transform .08s}
+.big-speak:active{transform:translateY(4px);box-shadow:0 2px 0 var(--honey-d)}
+.meaning{background:var(--cream);border-radius:18px;padding:14px 18px;font-size:1.12rem;line-height:1.45;max-width:640px}
+.meaning.big{font-size:1.3rem;padding:18px 22px}
+.pos{display:inline-block;background:var(--honey-l);border-radius:999px;padding:2px 10px;font-size:.85rem;font-weight:600;margin-right:6px;vertical-align:2px}
+.blank{display:inline-block;min-width:3em;border-bottom:3px solid var(--ink2);height:1em;vertical-align:-2px}
+.spell-form{display:flex;gap:10px;width:100%;max-width:520px}
+.spell-form input{flex:1;min-width:0;font:inherit;font-size:1.8rem;font-weight:600;letter-spacing:.06em;text-align:center;padding:12px 14px;
+  border-radius:18px;border:3px solid var(--line);background:var(--paper);color:var(--ink);outline:none}
+.spell-form input:focus{border-color:var(--honey)}
+.hint{font-size:1.7rem;font-weight:600;letter-spacing:.3em;min-height:0}
+.feedback{width:100%;display:grid;gap:12px;justify-items:center}
+.fb{border-radius:18px;padding:14px 18px;font-size:1.2rem;width:100%;max-width:560px}
+.fb.good{background:var(--leaf-l);color:var(--leaf-d)}
+.fb.bad{background:var(--berry-l);color:var(--berry-d)}
+.fb.info{background:var(--honey-l)}
+.letters{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.letters span{min-width:34px;padding:6px 4px;border-radius:10px;font-size:1.5rem;font-weight:700;background:var(--paper)}
+.letters span.g{background:var(--leaf);color:#fff}
+.letters span.r{background:var(--berry);color:#fff}
+.letters span.sp{background:transparent;min-width:14px}
+.reveal span{animation:pop .35s both}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:600px}
+.opt{padding:20px 12px;border-radius:20px;font-size:1.45rem;font-weight:600;background:var(--paper);box-shadow:inset 0 0 0 3px var(--line),0 5px 0 var(--line);word-break:break-word}
+.opt:active{transform:translateY(3px)}
+.opt.right{background:var(--leaf);color:#fff;box-shadow:0 5px 0 var(--leaf-d)}
+.opt.wrong{background:var(--berry-l);color:var(--berry-d);box-shadow:inset 0 0 0 3px #F4B5B7;opacity:.7}
+.slots{display:flex;gap:6px;justify-content:center;width:100%;max-width:620px}
+.slot{width:48px;height:56px;border-radius:14px;border:3px dashed var(--line);display:grid;place-items:center;font-size:1.8rem;font-weight:700;background:var(--paper)}
+.slot.f{border-style:solid;border-color:var(--honey);background:var(--honey-l)}
+.slot.g{border-color:var(--leaf);background:var(--leaf);color:#fff}
+.slot.r{border-color:var(--berry);background:var(--berry);color:#fff}
+.tiles{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:620px}
+.tile{width:56px;height:60px;border-radius:14px;background:var(--honey);font-size:1.9rem;font-weight:700;box-shadow:0 5px 0 var(--honey-d)}
+.tile:active{transform:translateY(3px);box-shadow:0 2px 0 var(--honey-d)}
+.tile.used{visibility:hidden}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@media (max-width:520px){.card{padding:22px 14px}.slot{height:48px;font-size:1.4rem}.tile{width:46px;height:52px;font-size:1.55rem}.opt{font-size:1.2rem;padding:16px 8px}}
+
+/* results */
+.result-stars{font-size:3rem;font-weight:700}
+.word-list{display:grid;gap:8px;width:100%;max-width:560px;text-align:left}
+.wl-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--cream);font-size:1.15rem}
+.wl-item b{flex:1}
+
+/* moderator */
+.setup{display:grid;gap:22px}
+.field{display:grid;gap:8px}
+.field > label,.field > .lbl{font-weight:600;font-size:1.05rem}
+.txt{font:inherit;font-size:1.1rem;padding:11px 14px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:var(--ink);outline:none;width:100%}
+.txt:focus{border-color:var(--honey)}
+.txt.num{width:96px;text-align:center}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{padding:10px 16px;border-radius:999px;background:var(--paper);box-shadow:inset 0 0 0 2px var(--line);cursor:pointer;font-weight:500}
+.seg input:checked + label{background:var(--sky);color:#fff;box-shadow:none}
+.seg input:focus-visible + label{outline:3px solid var(--honey)}
+.check{display:flex;gap:10px;align-items:center;cursor:pointer;font-size:1.02rem}
+.check input{width:22px;height:22px;accent-color:var(--sky)}
+.resume{background:var(--sky-l);border-radius:18px;padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.resume div{flex:1;min-width:200px}
+.mod-card{display:grid;gap:16px;text-align:center;justify-items:center}
+.mod-meta{color:var(--ink2);font-weight:500;font-size:1.05rem}
+.mod-word{font-size:clamp(2.6rem,9vw,4.6rem);font-weight:700;line-height:1.1;word-break:break-word;cursor:default;transition:filter .15s;user-select:none}
+.mod-word.covered{filter:blur(16px);cursor:pointer}
+.mod-word.covered.peek{filter:none}
+.mod-alt{color:var(--ink2);font-size:1.05rem}
+.mod-def{font-size:1.2rem;line-height:1.45;max-width:640px;background:var(--cream);border-radius:16px;padding:12px 18px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.judge{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:520px}
+.judge .btn{padding:18px 10px;font-size:1.3rem}
+.score{display:flex;gap:8px}
+.score .pill.ok{color:var(--leaf-d)}
+.score .pill.no{color:var(--berry-d)}
+.opts-row{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.tip{font-size:.92rem;color:var(--ink2);text-align:center;margin-top:12px;line-height:1.7}
+.missed-item{display:grid;gap:4px;padding:12px 14px;border-radius:14px;background:var(--cream);text-align:left}
+.missed-item .top{display:flex;gap:10px;align-items:center}
+.missed-item .top b{font-size:1.25rem;flex:1}
+
+/* word list */
+.wl-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.wl-tools .txt{flex:1;min-width:200px}
+.wl-tools select{width:auto}
+.wrow{display:grid;grid-template-columns:44px minmax(110px,190px) 1fr auto;gap:12px;align-items:start;padding:12px 6px;border-bottom:1.5px solid var(--line)}
+.wrow .n{color:var(--ink2);font-weight:500}
+.wrow .w{font-weight:700;font-size:1.12rem;word-break:break-word}
+.wrow .w small{display:block;font-weight:400;color:var(--ink2);font-size:.85rem}
+.wrow .d{line-height:1.4}
+.wrow .acts{display:flex;gap:6px}
+.wrow .acts button{width:38px;height:38px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);background:var(--paper)}
+.wrow .acts button.on{background:var(--honey-l);box-shadow:inset 0 0 0 2px #F5D97A}
+@media (max-width:600px){.wrow{grid-template-columns:36px 1fr auto}.wrow .d{grid-column:2/4}}
+
+@media (hover:none){.tip.keys,kbd{display:none}}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:500;z-index:50;animation:pop .2s}
+.confetti{position:fixed;top:-40px;font-size:28px;z-index:40;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.notice{font-size:.92rem;color:var(--ink2);background:var(--paper);border-radius:14px;padding:12px 14px;box-shadow:inset 0 0 0 2px var(--line);line-height:1.5}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const WORDS = [{"n":1,"w":"ran","p":"verb","d":"went by moving the legs quickly : went faster than a walk."},{"n":2,"w":"wind","p":"noun","d":"air that is moving."},{"n":3,"w":"leg","p":"noun","d":"one of the appendages of an animal that are used chiefly in supporting the body and in moving from point to point especially by walking."},{"n":4,"w":"dirt","p":"noun","d":"earth, soil, or sand."},{"n":5,"w":"rod","p":"noun","d":"a slender bar resembling a wand of wood."},{"n":6,"w":"good","p":"adjective","d":"correct, proper, or right."},{"n":7,"w":"most","p":"adjective","d":"the greatest number of."},{"n":8,"w":"hurt","p":"adjective","d":"injured in body or spirit."},{"n":9,"w":"shy","p":"adjective","d":"easily frightened or scared."},{"n":10,"w":"bunny","p":"noun","d":"a young rabbit."},{"n":11,"w":"down","p":"adverb","d":"from a higher place to a lower place."},{"n":12,"w":"steps","p":"plural noun","d":"things to put the foot on in moving upward or downward."},{"n":13,"w":"drink","p":"noun","d":"any natural or prepared liquid for swallowing : a beverage."},{"n":14,"w":"silly","p":"adjective","d":"lacking importance or serious meaning."},{"n":15,"w":"sick","p":"adjective","d":"not well or in good health."},{"n":16,"w":"path","p":"noun","d":"a track or way made for a specific use."},{"n":17,"w":"mist","p":"noun","d":"a fine spray : fog."},{"n":18,"w":"stars","p":"plural noun","d":"objects in the sky resembling luminous points and usually only bright enough to be seen at night."},{"n":19,"w":"truck","p":"noun","d":"a vehicle built for moving things in its own frame."},{"n":20,"w":"fire","p":"noun","d":"combustion as manifested in light, flame, and heat."},{"n":21,"w":"still","p":"adjective","d":"not moving: stationary."},{"n":22,"w":"hello","p":"interjection","d":"— used as a familiar greeting or in answering the telephone or to express surprise."},{"n":23,"w":"bush","p":"noun","d":"a low densely branched woody plant."},{"n":24,"w":"late","p":"adjective","d":"coming or doing after the due, usual, or proper time : not early."},{"n":25,"w":"pump","p":"noun","d":"a device that raises or transfers fluids or gases especially by suction or pressure or both."},{"n":26,"w":"shell","p":"noun","d":"a hard protective covering of an animal."},{"n":27,"w":"yarn","p":"noun","d":"a long, thin thread used for knitting or weaving."},{"n":28,"w":"wings","p":"plural noun","d":"the parts of an animal’s body that it moves to fly."},{"n":29,"w":"sharp","p":"adjective","d":"tapering to a fine point."},{"n":30,"w":"easy","p":"adjective","d":"involving little difficulty or hardship to do."},{"n":31,"w":"body","p":"noun","d":"the physical part of human beings."},{"n":32,"w":"house","p":"noun","d":"a building containing living quarters for one or a few families."},{"n":33,"w":"rich","p":"adjective","d":"having large amounts of wealth."},{"n":34,"w":"shift","p":"noun","d":"a scheduled period of work or duty."},{"n":35,"w":"heart","p":"noun","d":"a hollow muscular organ of vertebrate animals that by its rhythmic contraction acts as a force pump maintaining the circulation of the blood."},{"n":36,"w":"tusk","p":"noun","d":"a large, long tooth that sticks out of an animal’s mouth."},{"n":37,"w":"shoot","p":"verb","d":"to send forth a ball or puck in a game especially toward a particular goal."},{"n":38,"w":"seal","p":"noun","d":"a marine aquatic carnivorous mammal that lives near cold seacoasts or on ice floats, has webbed flippers adapted for swimming, and has been hunted for its fur, hide, and oil. bee prep and parent resources! Scripps National Spelling Bee 2"},{"n":39,"w":"even","p":"adjective","d":"being any number that can be exactly divided by two."},{"n":40,"w":"dive","p":"verb","d":"to plunge into water headfirst."},{"n":41,"w":"claws","p":"plural noun","d":"sharp nails on the toes of animals, especially when such nails are slender and curved (as with those of a bird or cat)."},{"n":42,"w":"crack","p":"verb","d":"to break (something brittle or hollow) with a sharp or explosive sound."},{"n":43,"w":"come","p":"verb","d":"to move toward something : to approach."},{"n":44,"w":"fine","p":"adjective","d":"all right : satisfactory, adequate."},{"n":45,"w":"winter","p":"noun","d":"the season between autumn and spring."},{"n":46,"w":"apple","p":"noun","d":"a round fruit that grows on trees and has crisp white flesh and red, yellow, or green skin."},{"n":47,"w":"sound","p":"noun","d":"a noise or tone."},{"n":48,"w":"mossy","p":"adjective","d":"overgrown with or covered with a plant of a class of spore-producing plants or something like it."},{"n":49,"w":"yellow","p":"noun","d":"a color that is like that of ripe lemons or sunflowers."},{"n":50,"w":"shine","p":"verb","d":"to send out rays of light."},{"n":51,"w":"chips","p":"plural noun","d":"thin slices of potatoes that are deep-fried in fat."},{"n":52,"w":"beans","p":"plural noun","d":"pods containing seeds that are eaten as vegetables."},{"n":53,"w":"mouth","p":"noun","d":"the opening through which food passes into the body of an animal."},{"n":54,"w":"spray","p":"verb","d":"to throw a liquid upon in the form of small drops."},{"n":55,"w":"year","p":"noun","d":"a cycle in a calendar having 365 days divided into 12 months beginning with January and ending with December."},{"n":56,"w":"truth","p":"noun","d":"the real state of affairs : something that is the case : a fact."},{"n":57,"w":"paper","p":"noun","d":"a thin sheet of fibers used in many ways, including as a surface for writing."},{"n":58,"w":"rabbit","p":"noun","d":"a long-eared, short-tailed, plant-eating mammal with long powerful hind legs and usually thick soft fur."},{"n":59,"w":"feed","p":"verb","d":"to give food to."},{"n":60,"w":"tallest","p":"adjective","d":"of greater than average height among others of a kind or class."},{"n":61,"w":"inside","p":"noun","d":"an interior or internal portion : the part within."},{"n":62,"w":"frozen","p":"adjective","d":"subject to severe cold : chilly."},{"n":63,"w":"speak","p":"verb","d":"to utter words : to talk."},{"n":64,"w":"cliffs","p":"plural noun","d":"very steep, perpendicular or overhanging faces of rock, earth, or glacial ice of considerable height : precipices."},{"n":65,"w":"whale","p":"noun","d":"an aquatic mammal that resembles a large fish."},{"n":66,"w":"market","p":"noun","d":"a formal organized coming together of buyers and sellers of goods."},{"n":67,"w":"flock","p":"noun","d":"a company of domestic mammals (as sheep or goats) herded together."},{"n":68,"w":"crunch","p":"verb","d":"to chew with a crushing or grinding noise."},{"n":69,"w":"lizard","p":"noun","d":"any relatively long-bodied reptile with legs and tapering tail."},{"n":70,"w":"beware","p":"verb","d":"to be on one’s guard : to be cautious : to take care."},{"n":71,"w":"sparkle","p":"noun","d":"a tiny glittering particle or surface or a sudden burst of reflected light."},{"n":72,"w":"sweater","p":"noun","d":"a knitted or sometimes crocheted jacket or pullover made in various styles and usually having ribbing around the neck, cuffs, and lower edge."},{"n":73,"w":"nurse","p":"noun","d":"a person skilled in caring for and waiting on the infirm, the injured, or the sick."},{"n":74,"w":"wrong","p":"adjective","d":"not true, correct, or right."},{"n":75,"w":"hopped","p":"verb","d":"moved by a quick springy leap or in a series of leaps : jumped."},{"n":76,"w":"money","p":"noun","d":"something that is used to pay for goods or services."},{"n":77,"w":"cabin","p":"noun","d":"a small single-story low-roofed house of simple construction."},{"n":78,"w":"darkness","p":"noun","d":"the absence in part or in whole of light."},{"n":79,"w":"always","p":"adverb","d":"on every occasion : at all times."},{"n":80,"w":"sprout","p":"verb","d":"to grow, spring up, or come forth."},{"n":81,"w":"carve","p":"verb","d":"to cut (something) with deliberate care or practiced precision."},{"n":82,"w":"shadows","p":"plural noun","d":"the dark figures cast upon a surface by a body intercepting the rays from a source of light."},{"n":83,"w":"morning","p":"noun","d":"the early part of the day until noon."},{"n":84,"w":"alive","p":"adjective","d":"having life : not dead or inanimate."},{"n":85,"w":"earth","p":"noun","d":"soil, ground."},{"n":86,"w":"friend","p":"noun","d":"one that seeks the society or welfare of another whom he or she holds in affection, respect, or esteem or whose companionship and personality are pleasurable."},{"n":87,"w":"lovely","p":"adjective","d":"delightful for beauty, harmony, or grace : attractive because of natural charm."},{"n":88,"w":"return","p":"verb","d":"to go back or come back again (as to a place, person, or condition)."},{"n":89,"w":"half","p":"noun","d":"one of two equal parts into which a thing is divisible."},{"n":90,"w":"swift","p":"adjective","d":"moving or able to move with great speed."},{"n":91,"w":"grandfather","p":"noun","d":"a father’s or mother’s father."},{"n":92,"w":"footprints","p":"plural noun","d":"impressions of the foot on a surface."},{"n":93,"w":"fear","p":"verb","d":"to be afraid of."},{"n":94,"w":"thirsty","p":"adjective","d":"experiencing a desire for drink."},{"n":95,"w":"peer","p":"noun","d":"one that is of the same or equal standing (as in law, rank, quality, age, ability) with another : an equal."},{"n":96,"w":"gentle","p":"adjective","d":"benignly gracious or kind in manner : not harsh or stern : mild."},{"n":97,"w":"riddle","p":"noun","d":"a puzzling question to be guessed at."},{"n":98,"w":"voice","p":"noun","d":"the ability to speak."},{"n":99,"w":"peach","p":"noun","d":"a sweet juicy edible fruit which is used as a fresh or cooked fruit, in preserves or dried."},{"n":100,"w":"pancake","p":"noun","d":"a flat bread made of thin batter consisting basically of flour, liquid, and leavening and cooked on both sides on a griddle."},{"n":101,"w":"illness","p":"noun","d":"an unhealthy condition of the body or mind."},{"n":102,"w":"lead","p":"noun","d":"a soft metallic element that is bluish white when freshly cut but tarnishes readily in moist air to dull gray and is used often in solder, acid-resistant linings, and also shields against radioactivity."},{"n":103,"w":"groan","p":"noun","d":"a deep, sudden, unintentional sound that usually indicates pain, grief, or sometimes disapproval or annoyance."},{"n":104,"w":"sloth","p":"noun","d":"a slow-moving brownish or grayish mammal with very long front legs and long curved claws that hangs from branches and eats leaves and fruit."},{"n":105,"w":"knit","p":"verb","d":"to form a fabric by the interlacing of a yarn or yarns in a series of connected loops by means of hand or machine needles."},{"n":106,"w":"cloak","p":"noun","d":"a loose piece of outer clothing (such as a cape or an overcoat)."},{"n":107,"w":"parade","p":"noun","d":"a public procession : the movement of people or things in order."},{"n":108,"w":"whistle","p":"noun","d":"a small wind instrument in which sound is produced by the forcible passage of breath through a slit in a short tube (as of wood or metal)."},{"n":109,"w":"total","p":"adjective","d":"constituting an entire number or amount."},{"n":110,"w":"indoors","p":"adverb","d":"in a building."},{"n":111,"w":"trouble","p":"noun","d":"a cause of disturbance, annoyance, or distress."},{"n":112,"w":"relax","p":"verb","d":"to rest."},{"n":113,"w":"finish","p":"verb","d":"to arrive at the end of : to complete."},{"n":114,"w":"holiday","p":"noun","d":"a day on which one is free from usual everyday activity or work."},{"n":115,"w":"safety","p":"noun","d":"freedom from exposure to danger. bee prep and parent resources! Scripps National Spelling Bee 6"},{"n":116,"w":"stout","p":"adjective","d":"characterized by physical or moral bravery : courageous : valiant."},{"n":117,"w":"spiders","p":"plural noun","d":"arachnids having a short, usually unsegmented abdomen, poison fangs, and two or more pairs of spinnerets at the posterior end of the abdomen for spinning threads of silk for various uses (as in making cocoons for their eggs or webs to catch prey)."},{"n":118,"w":"entire","p":"adjective","d":"having nothing removed or left out : whole."},{"n":119,"w":"library","p":"noun","d":"a room or section of a building given over to books, manuscripts, or other literary and sometimes artistic materials usually kept in some convenient order for use but not for sale."},{"n":120,"w":"guide","p":"verb","d":"to direct or supervise especially toward some desirable end, course, way, or development."},{"n":121,"w":"hospital","p":"noun","d":"an institution or place where sick or injured persons are given medical or surgical care."},{"n":122,"w":"mustard","p":"noun","d":"a strong yellow condiment made of crushed seeds made into a paste."},{"n":123,"w":"company","p":"noun","d":"an association of persons for carrying on a commercial or industrial enterprise or business."},{"n":124,"w":"ginger","p":"noun","d":"an extremely pungent and aromatic rootlike plant stem that is usually dried and ground to a fine brownish powder and used as a spice."},{"n":125,"w":"narrow","p":"adjective","d":"not as wide as usual or as expected."},{"n":126,"w":"medium","p":"adjective","d":"intermediate in amount, quality, position, or degree : average."},{"n":127,"w":"pennies","p":"plural noun","d":"cents of the U.S. or Canada."},{"n":128,"w":"hiking","p":"verb","d":"marching, tramping, walking."},{"n":129,"w":"foolish","p":"adjective","d":"lacking in judgment, fit consideration, or intelligence."},{"n":130,"w":"afraid","p":"adjective","d":"filled with fear or alarm."},{"n":131,"w":"remember","p":"verb","d":"to bring to mind again : to think of again."},{"n":132,"w":"result","p":"verb","d":"to proceed, spring, or arise as a consequence."},{"n":133,"w":"charming","p":"adjective","d":"fascinating and delighting : extremely pleasing : marked by compelling attraction or appeal."},{"n":134,"w":"source","p":"noun","d":"a firsthand document or primary reference work."},{"n":135,"w":"pearls","p":"plural noun","d":"dense concretions formed in various mollusks by deposition of thin layers of nacre about a foreign particle, that are typically round, and that exhibit various colors but are usually white or light-colored."},{"n":136,"w":"tangy","p":"adjective","d":"having or suggestive of a sharp distinctive flavor that lingers on the tongue."},{"n":137,"w":"beasts","p":"plural noun","d":"wild mammals fierce by nature; especially : carnivorous wild mammals."},{"n":138,"w":"shivering","p":"verb","d":"trembling due to cold, fear, or physical pressure."},{"n":139,"w":"barge","p":"noun","d":"a roomy usually flat-bottomed boat used principally in harbors or inland waterways for the transport of goods."},{"n":140,"w":"grumpily","p":"adverb","d":"in a manner that is moodily cross, surly or ill-humored."},{"n":141,"w":"smoothly","p":"adverb","d":"without roughness, abruptness, or interruption."},{"n":142,"w":"cottage","p":"noun","d":"a small house typically used in the summer."},{"n":143,"w":"humble","p":"adjective","d":"modest or meek in spirit, manner, or appearance : not proud or haughty."},{"n":144,"w":"seventy","p":"noun","d":"seven tens : twice 35 : five times 14."},{"n":145,"w":"dangle","p":"verb","d":"to hang loosely especially with a swinging or jerking motion."},{"n":146,"w":"distance","p":"noun","d":"the length to be traveled."},{"n":147,"w":"breeze","p":"noun","d":"a light, gentle soft-blowing wind."},{"n":148,"w":"soared","p":"verb","d":"sailed or hovered in the air often at a great height : glided."},{"n":149,"w":"frazzled","p":"adjective","d":"reduced to a state of extreme physical or nervous fatigue."},{"n":150,"w":"bamboo","p":"noun","d":"a large woody plant having hollow stems that are so hard and durable as to be used for furniture and the young shoots of which are utilized as food."},{"n":151,"w":"buttons","p":"plural noun","d":"disks or devices of other shapes that are used as fasteners on clothing or upholstery by passing them through a hole or loop."},{"n":152,"w":"cuddle","p":"verb","d":"to hold close for warmth or comfort or in affection : to hug."},{"n":153,"w":"puffy","p":"adjective","d":"swollen or tending to swell in size : bloated."},{"n":154,"w":"tiptoed","p":"verb","d":"proceeded quietly or cautiously walking on or as if walking on the ends of the feet."},{"n":155,"w":"clever","p":"adjective","d":"having mental quickness or intelligence."},{"n":156,"w":"basement","p":"noun","d":"the part of a building that is either completely or partly below the ground level."},{"n":157,"w":"burlap","p":"noun","d":"a coarse heavy plain-woven fabric typically made from hemp or jute that is used for bagging and wrapping items."},{"n":158,"w":"wetlands","p":"plural noun","d":"lands containing much soil moisture, such as a swamp or bog."},{"n":159,"w":"invite","p":"verb","d":"to request the presence or participation of : to solicit the company of : to ask."},{"n":160,"w":"butterflies","p":"plural noun","d":"slender-bodied diurnal insects that have very large broad wings which are often strikingly colored and patterned."},{"n":161,"w":"kelp","p":"noun","d":"a mass or growth of large seaweeds."},{"n":162,"w":"property","p":"noun","d":"something that may be owned or possessed; specifically : a piece of real estate."},{"n":163,"w":"carefully","p":"adverb","d":"with attention to precision or to details : cautiously."},{"n":164,"w":"sniffling","p":"verb","d":"drawing air noisily up the nose repeatedly to prevent mucus running from the nose (as in a cold)."},{"n":165,"w":"beneath","p":"preposition","d":"immediately under."},{"n":166,"w":"tractor","p":"noun","d":"a usually four-wheeled vehicle used mainly on farms to pull or drive equipment."},{"n":167,"w":"permit","p":"verb","d":"to consent to expressly or formally."},{"n":168,"w":"awning","p":"noun","d":"a usually canvas rooflike cover extended over a place as a shelter from the sun, rain, or wind."},{"n":169,"w":"fickle","p":"adjective","d":"given to ready change, inconstancy, whimsical choice, or unpredictable variability."},{"n":170,"w":"relief","p":"noun","d":"removal or lightening of something oppressive, painful, or distressing."},{"n":171,"w":"lunar","p":"adjective","d":"of, taking place on, or relating to the moon."},{"n":172,"w":"boycotting","p":"verb","d":"withholding social or business dealings from (a person, employer, or a nation) as an expression of disapproval or means of coercion."},{"n":173,"w":"molten","p":"adjective","d":"fused or liquefied by heat : melted."},{"n":174,"w":"elite","p":"adjective","d":"choice, superior, select."},{"n":175,"w":"woven","p":"verb","d":"formed by interlacing strands, such as cloth."},{"n":176,"w":"proclaim","p":"verb","d":"to declare openly or publicly."},{"n":177,"w":"thimble","p":"noun","d":"a cuplike cover made usually of metal or plastic with a pitted surface and used to protect the end of a finger when pushing a needle through material."},{"n":178,"w":"custody","p":"noun","d":"protection, care, maintenance, and tuition : guardianship."},{"n":179,"w":"granola","p":"noun","d":"rolled oats mixed with other ingredients (such as brown sugar, raisins, coconut and nuts) and eaten for breakfast or as a snack."},{"n":180,"w":"warrior","p":"noun","d":"a human engaged or experienced in battle or the close combat typical of ancient or medieval times."},{"n":181,"w":"rigid","p":"adjective","d":"very firm rather than pliant in composition or structure : lacking flexibility."},{"n":182,"w":"fierce","p":"adjective","d":"violently hostile or aggressive in temperament."},{"n":183,"w":"laughter","p":"noun","d":"the sound of air being expelled from the lungs in the expression of an emotion (such as joy)."},{"n":184,"w":"salary","p":"noun","d":"fixed compensation paid regularly for services."},{"n":185,"w":"disappear","p":"verb","d":"to cause to pass from view either suddenly or gradually."},{"n":186,"w":"hurdler","p":"noun","d":"one that runs in a track event in which artificial barriers must be leaped."},{"n":187,"w":"lounge","p":"verb","d":"to act or move idly or lazily : to stand, sit, or recline indolently."},{"n":188,"w":"jovial","p":"adjective","d":"characterized by or showing marked good humor especially as exhibited in mirth, hilarity, or conviviality."},{"n":189,"w":"inferior","p":"adjective","d":"of poor quality : second-rate."},{"n":190,"w":"December","p":"noun","d":"the 12th month."},{"n":191,"w":"duration","p":"noun","d":"a portion of time which is measurable or during which something exists, lasts, or is in progress."},{"n":192,"w":"dictionary","p":"noun","d":"a reference source in print or electronic form containing words usually alphabetically arranged along with information about their forms, pronunciations, functions, etymologies, meanings, and syntactical and idiomatic uses. bee prep and parent resources! Scripps National Spelling Bee 10"},{"n":193,"w":"business","p":"noun","d":"a place where a commercial or industrial enterprise is carried on."},{"n":194,"w":"reinstate","p":"verb","d":"to place again (as in possession or in a former position)."},{"n":195,"w":"examine","p":"verb","d":"to look over : to inspect visually or by use of other senses."},{"n":196,"w":"versus","p":"preposition","d":"against."},{"n":197,"w":"lullaby","p":"noun","d":"a song to quiet children or soothe them to sleep."},{"n":198,"w":"opposite","p":"adjective","d":"utterly different : contrary."},{"n":199,"w":"tissues","p":"plural noun","d":"thin gauzy papers."},{"n":200,"w":"marlin","p":"noun","d":"a large oceanic game fish : a spearfish."},{"n":201,"w":"Halloween","p":"noun","d":"the evening of October 31 observed especially by displaying jack-o’- lanterns, dressing up in disguise, and trick-or-treating in the evening."},{"n":202,"w":"compliment","p":"verb","d":"to pay a formal expression (as by speech, gesture, or ceremony) of esteem, respect, affection, or admiration to."},{"n":203,"w":"compromise","p":"verb","d":"to come to a settlement or agreement by mutual concession."},{"n":204,"w":"incident","p":"noun","d":"an uncommon happening."},{"n":205,"w":"Japanese","p":"adjective","d":"characteristic of a country in eastern Asia made up of islands in the western Pacific."},{"n":206,"w":"investment","p":"noun","d":"the commitment of something other than money to a long-term interest or project."},{"n":207,"w":"bifocals","p":"plural noun","d":"eyeglasses with lenses having one part that corrects for near vision and one for distant vision."},{"n":208,"w":"cutlery","p":"noun","d":"tools used to cut, serve, and eat food."},{"n":209,"w":"chisel","p":"noun","d":"a tool consisting of a metal bar with a sharpened edge at one end used for working on the surface of materials by chipping or carving."},{"n":210,"w":"fundraiser","p":"noun","d":"an event or campaign organized to collect or gather money."},{"n":211,"w":"geologist","p":"noun","d":"a specialist in the history of Earth and its life especially as recorded in rocks."},{"n":212,"w":"bellowed","p":"verb","d":"made a loud deep hollow prolonged sound."},{"n":213,"w":"organism","p":"noun","d":"a living being."},{"n":214,"w":"quail","p":"noun","d":"a migratory game bird of Europe, Asia, and Africa that is about seven inches long."},{"n":215,"w":"atmosphere","p":"noun","d":"the whole mass of air surrounding the earth."},{"n":216,"w":"disappointment","p":"noun","d":"the act or an instance of failing to come up to expectations : the state or condition of being defeated in expectation or hope."},{"n":217,"w":"truant","p":"adjective","d":"absent from school without permission."},{"n":218,"w":"pamphlet","p":"noun","d":"an unbound publication with a small number of pages."},{"n":219,"w":"helium","p":"noun","d":"a very light colorless inert gas used for diluting oxygen, inflating balloons, and in many chemical and metallurgical processes."},{"n":220,"w":"suggested","p":"verb","d":"put an idea or proposition into the mind."},{"n":221,"w":"chimpanzees","p":"plural noun","d":"anthropoid apes of equatorial Africa that are smaller and more arboreal than the gorillas."},{"n":222,"w":"desperate","p":"adjective","d":"arising from or indicative of extreme need or pressure of circumstance."},{"n":223,"w":"annoyance","p":"noun","d":"a source of irritation."},{"n":224,"w":"interruption","p":"noun","d":"an act of preventing (one) from proceeding by intrusive or interpolated comment or action."},{"n":225,"w":"concentrate","p":"verb","d":"to bring or direct toward a common center or objective : to focus."},{"n":226,"w":"piñata","p":"noun","d":"a decorated vessel (as of papier-mâché) filled with candies, fruits, and gifts and hung up to be broken with sticks by blindfolded persons as part of especially Latin-American festivities."},{"n":227,"w":"territory","p":"noun","d":"a geographical region that belongs to or is controlled by a political authority."},{"n":228,"w":"stragglers","p":"plural noun","d":"ones that depart from the company to which they belong or from the direct or proper course."},{"n":229,"w":"albino","p":"noun","d":"any organism exhibiting deficient pigmentation."},{"n":230,"w":"ridiculous","p":"adjective","d":"unworthy of serious consideration : absurd : comical : preposterous."},{"n":231,"w":"monorail","p":"noun","d":"a single track for railway cars that usually sit over it or hang suspended from it."},{"n":232,"w":"exploratory","p":"adjective","d":"serving in or intended for an act or an instance of making a first or preliminary study of."},{"n":233,"w":"indigo","p":"noun","d":"a dark grayish blue color."},{"n":234,"w":"bratwurst","p":"noun","d":"fresh pork sausage for frying or grilling."},{"n":235,"w":"alphabetical","p":"adjective","d":"proceeding according to the order of the letters of a language arranged in a customary order."},{"n":236,"w":"integrity","p":"noun","d":"strict adherence to a code of moral values : incorruptibility."},{"n":237,"w":"Oregon","p":"noun","d":"a state in the northwestern part of the U.S."},{"n":238,"w":"rebuttal","p":"noun","d":"the act of contradicting."},{"n":239,"w":"prejudice","p":"noun","d":"an irrational attitude of animosity or hostility focused against a person, a group of people, a race, or their supposed characteristics."},{"n":240,"w":"solidarity","p":"noun","d":"an entire union of interests and responsibilities in a group."},{"n":241,"w":"calico","p":"noun","d":"a blotched or spotted animal."},{"n":242,"w":"sputnik","p":"noun","d":"a man-made object or vehicle intended to orbit Earth, the Moon, or other celestial body and usually instrumented for the transmission of space data."},{"n":243,"w":"cartridge","p":"noun","d":"a case for holding integrated circuits containing a computer program."},{"n":244,"w":"segregation","p":"noun","d":"the separation of a group of people based on their race, class, or ethnic group by such means as restricting where they live, the people with whom they interact, and which schools they can attend."},{"n":245,"w":"tortillas","p":"plural noun","d":"round thin cakes of unleavened cornmeal bread usually eaten hot with a topping or filling that may include ground meat, cheese, and any of various sauces."},{"n":246,"w":"civilian","p":"noun","d":"a resident of a country who is not on active duty in one of the armed forces."},{"n":247,"w":"fertilizer","p":"noun","d":"a substance used to enrich soil.","alt":["fertiliser"]},{"n":248,"w":"apprentice","p":"noun","d":"a person who is in training to learn a trade from a skilled worker."},{"n":249,"w":"synthetic","p":"adjective","d":"produced by artificial processes : man-made."},{"n":250,"w":"Caesar","p":"noun","d":"a powerful ruler : a dictator."},{"n":251,"w":"sorceress","p":"noun","d":"a woman who practices black magic."},{"n":252,"w":"glamorous","p":"adjective","d":"characterized by bewitching intangible irresistibly magnetic charm."},{"n":253,"w":"salamanders","p":"plural noun","d":"small amphibians that resemble lizards, are covered with a soft soft moist skin, live in moist dark places, and feed on small animals such as aquatic worms and insects."},{"n":254,"w":"suspension","p":"noun","d":"temporary forced withdrawal from the exercise of office, powers, or privileges as a member or communicant."},{"n":255,"w":"singularity","p":"noun","d":"an unusual manifestation or eccentricity in manner or behavior."},{"n":256,"w":"fictitious","p":"adjective","d":"of, relating to, suggestive of, or being an intentional fabrication."},{"n":257,"w":"convertible","p":"noun","d":"an automobile having a top that may be folded back, lowered, or removed."},{"n":258,"w":"snarkiness","p":"noun","d":"sarcastic, impertinent, or irreverent manner or tone."},{"n":259,"w":"battalion","p":"noun","d":"a considerable body of troops organized to act together : an army."},{"n":260,"w":"collateral","p":"adjective","d":"not resulting directly from an action or cause : indirect."},{"n":261,"w":"initiation","p":"noun","d":"the rites or ceremonies with which one is made a member of a sect or society or is invested with a particular function or status."},{"n":262,"w":"mascara","p":"noun","d":"a cosmetic for covering the eyelashes and eyebrows."},{"n":263,"w":"perimeter","p":"noun","d":"the sum of the lengths of the line segments forming a polygon."},{"n":264,"w":"precedent","p":"noun","d":"something done or said that may serve as an example or rule to authorize or justify a subsequent act of the same or an analogous kind."},{"n":265,"w":"materialize","p":"verb","d":"to come into actual existence.","alt":["materialise"]},{"n":266,"w":"magnesium","p":"noun","d":"a silver-white malleable metallic element that occurs abundantly in nature. bee prep and parent resources! Scripps National Spelling Bee 14"},{"n":267,"w":"meticulous","p":"adjective","d":"commendably thorough or precise : strict."},{"n":268,"w":"haddock","p":"noun","d":"an important food fish that is usually smaller than the common cod and has a black lateral line and a dark spot just behind the gills."},{"n":269,"w":"hypothermia","p":"noun","d":"subnormal temperature of the body."},{"n":270,"w":"optometrist","p":"noun","d":"a specialist in the examination of the eye for defects and faults of refraction and the prescription of correctional lenses and exercises but not including the use of drugs or surgery."},{"n":271,"w":"megahertz","p":"noun","d":"a unit of frequency equal to one million cycles per second."},{"n":272,"w":"cosmodrome","p":"noun","d":"a Soviet aerospace center; especially : a Soviet spacecraft launching installation."},{"n":273,"w":"arthritis","p":"noun","d":"inflammation of one or more joints due to infectious, metabolic, or constitutional causes."},{"n":274,"w":"schnauzer","p":"noun","d":"a dog of a breed of terriers that have a long head with small ears and heavy eyebrows, mustache, beard, and wiry coat."},{"n":275,"w":"insurrection","p":"noun","d":"an act or instance of revolting against civil or political authority or against an established government."},{"n":276,"w":"regolith","p":"noun","d":"unconsolidated residual or transported material that overlies or covers the solid rock in place."},{"n":277,"w":"pentathlete","p":"noun","d":"one participating in an athletic contest involving participation by each contestant in five different events."},{"n":278,"w":"persnickety","p":"adjective","d":"excessively meticulous : fussy."},{"n":279,"w":"fascism","p":"noun","d":"any program for setting up a centralized autocratic national regime that has severely nationalistic policies, exercises rigid censorship, and forcibly suppresses opposition."},{"n":280,"w":"pheasants","p":"plural noun","d":"large, often long-tailed, and brilliantly colored birds of mostly terrestrial habits."},{"n":281,"w":"predecessor","p":"noun","d":"one who comes before in order of time; especially : a person who has previously occupied a position or office to which another has succeeded."},{"n":282,"w":"Senegal","p":"geographical entry","d":"country in western Africa on the Atlantic; a republic of the French Community, formerly a territory of French West Africa."},{"n":283,"w":"reservoir","p":"noun","d":"a place where water is collected and kept in quantity for use when wanted."},{"n":284,"w":"duende","p":"noun","d":"the power to attract through personal magnetism and charm."},{"n":285,"w":"conscious","p":"adjective","d":"mentally active : fully possessed of one’s mental faculties : awake."},{"n":286,"w":"Polaroid","p":"noun","d":"used for a light-polarizing material used especially in eyeglasses and lamps to prevent glare and in various optical devices."},{"n":287,"w":"carrion","p":"noun","d":"the decaying flesh of a dead animal."},{"n":288,"w":"matrilineal","p":"adjective","d":"relating to, based on, or tracing descent through the maternal line."},{"n":289,"w":"piteously","p":"adverb","d":"in a manner deserving mercy or compassion."},{"n":290,"w":"arnica","p":"noun","d":"the dried flower head of any herb of a large genus of herbs of the northern hemisphere used for bruises, sprains, and swellings."},{"n":291,"w":"elliptical","p":"adjective","d":"of, relating to, or shaped like an elongated circle."},{"n":292,"w":"glaucoma","p":"noun","d":"a disease of the eye marked by increased pressure within the eyeball that damages the optic disk and results in gradual loss of vision and ultimate blindness."},{"n":293,"w":"iridium","p":"noun","d":"a heavy silver-white metallic element that is used especially in hardening platinum for alloys suitable for surgical instruments and jewelry."},{"n":294,"w":"adrenaline","p":"noun","d":"a blood-pressure-raising hormone of the medulla of the glands adjacent to the kidneys, used chiefly as a heart stimulant."},{"n":295,"w":"cemetery","p":"noun","d":"a graveyard : a burial ground."},{"n":296,"w":"staccato","p":"adjective","d":"marked by short clear-cut playing or singing of tones or chords."},{"n":297,"w":"rendezvous","p":"noun","d":"a meeting at an appointed place and time."},{"n":298,"w":"romerillo","p":"noun","d":"a South American herb whose flower heads yield a yellow dye."},{"n":299,"w":"dachshund","p":"noun","d":"a small dog of a breed of German origin having long drooping ears, commonly a short sleek coat, and the legs short in comparison with the body length."},{"n":300,"w":"Aeolus","p":"noun","d":"the Greek god of the winds."},{"n":301,"w":"newt","p":"noun","d":"any of various small semiaquatic salamanders."},{"n":302,"w":"thrummed","p":"verb","d":"sounded with a repeated and often monotonous hum like a vibrating string on an instrument."},{"n":303,"w":"embankment","p":"noun","d":"a structure (as of earth or gravel) raised usually to prevent water from overflowing a level tract of country, to retain water in a reservoir or a stream in its bed, or to carry a roadway or railroad."},{"n":304,"w":"lapels","p":"plural noun","d":"a turned-back facing usually wide and pointed at the top and tapering to nothing at the bottom that is usually one of a pair along the front edges of a jacket, dress, or coat and extends from the collar or neckline to or toward the waistline."},{"n":305,"w":"generosity","p":"noun","d":"the quality or state of being very free or openhanded in giving."},{"n":306,"w":"burnished","p":"verb","d":"made shiny or lustrous : polished."},{"n":307,"w":"mortar","p":"noun","d":"something that binds or holds together."},{"n":308,"w":"unrelenting","p":"adjective","d":"not softening, yielding, or swerving in resolution or determination."},{"n":309,"w":"wallowing","p":"verb","d":"becoming helpless or ineffectual : losing the ability to function naturally or efficiently."},{"n":310,"w":"imperial","p":"adjective","d":"of or relating to a state as governing or being supreme over colonies or dependencies."},{"n":311,"w":"persistent","p":"adjective","d":"continuing in a course of action without regard to opposition or previous failure."},{"n":312,"w":"arsonists","p":"plural noun","d":"people who deliberately set fire to a building or other property."},{"n":313,"w":"mewling","p":"verb","d":"making whimpering sounds : whining."},{"n":314,"w":"generator","p":"noun","d":"a machine by which mechanical energy is changed into electrical energy."},{"n":315,"w":"dominion","p":"noun","d":"a territory or country subject to a ruler or under the control of a particular government."},{"n":316,"w":"authority","p":"noun","d":"power to require and receive submission : the right to expect obedience."},{"n":317,"w":"panoramic","p":"adjective","d":"of, relating to, or resembling an unobstructed or complete and comprehensive view of a region in every direction."},{"n":318,"w":"Doberman","p":"noun","d":"a short-haired German dog, typically with a black coat."},{"n":319,"w":"lemmings","p":"plural noun","d":"small rodents that are usually colored tawny yellowish and that are notable for population fluctuations and recurrent mass migrations."},{"n":320,"w":"decisively","p":"adverb","d":"in a manner having the power of resolving or putting an end to : conclusively."},{"n":321,"w":"gauntlets","p":"plural noun","d":"gloves designed to protect the hand from injury."},{"n":322,"w":"inanimate","p":"adjective","d":"not endowed with consciousness or animal life."},{"n":323,"w":"frequency","p":"noun","d":"the fact or condition of occurring at short intervals : occurrence often repeated : common occurrence."},{"n":324,"w":"auditory","p":"adjective","d":"of or relating to hearing."},{"n":325,"w":"appetizing","p":"adjective","d":"appealing to the taste especially in appearance."},{"n":326,"w":"sentinels","p":"plural noun","d":"ones that watch or guard : sentries."},{"n":327,"w":"blithely","p":"adverb","d":"in a careless or inattentive manner."},{"n":328,"w":"self-sufficient","p":"adjective","d":"able to maintain oneself or itself without outside aid : capable of providing for one’s or its own needs."},{"n":329,"w":"prospective","p":"adjective","d":"likely to be or become."},{"n":330,"w":"subscription","p":"noun","d":"a purchase by prepayment of the future issues of a publication usually for a fixed period (such as a year)."},{"n":331,"w":"tenuous","p":"adjective","d":"having little substance or strength : flimsy : weak."},{"n":332,"w":"conspicuous","p":"adjective","d":"undesirably noticeable by reason of violation of good taste or sense."},{"n":333,"w":"preconception","p":"noun","d":"an idea formed prior to actual knowledge or experience."},{"n":334,"w":"procession","p":"noun","d":"a group of people moving along on a particular course especially in a continuous, orderly, often formal or ceremonial way and usually arranged in a long line."},{"n":335,"w":"saxophone","p":"noun","d":"a wind instrument that combines the reed mouthpiece of a clarinet with a usually curved conical metal tube made in various sizes."},{"n":336,"w":"perpendicular","p":"adjective","d":"being or set at right angles to a given line or plane."},{"n":337,"w":"hemisphere","p":"noun","d":"a half of the terrestrial globe as divided by the equator or into halves one of which contains Europe, Asia, and Africa and the other the Americas."},{"n":338,"w":"seminal","p":"adjective","d":"having the character of an originative power, principle, or source : containing or contributing the seeds of later development."},{"n":339,"w":"canter","p":"verb","d":"to move at or as if at a three-beat gait resembling but smoother and slower than the gallop."},{"n":340,"w":"torrential","p":"adjective","d":"relating to or having the character of a rushing stream of water."},{"n":341,"w":"reluctance","p":"noun","d":"the quality or state of being hesitant from dislike, doubt, fear, or scruple. bee prep and parent resources! Scripps National Spelling Bee 18"},{"n":342,"w":"consulate","p":"noun","d":"the premises or the residence of an official appointed by or with the authority of a government to reside in a foreign country to represent the interests of citizens of the appointing country."},{"n":343,"w":"cuisine","p":"noun","d":"a manner of preparing food : a style of cooking."},{"n":344,"w":"sauntered","p":"verb","d":"walked about idly and in a leisurely manner."},{"n":345,"w":"propeller","p":"noun","d":"a mechanical device having one or more blades which when rotated about a central shaft produce a forward thrust due to the aerodynamic forces acting upon them."},{"n":346,"w":"modish","p":"adjective","d":"fashionable."},{"n":347,"w":"influenza","p":"noun","d":"an acute highly contagious infectious virus disease."},{"n":348,"w":"juniper","p":"noun","d":"an evergreen shrub or tree having a prostrate or shrubby habit."},{"n":349,"w":"settee","p":"noun","d":"a medium-sized sofa with arms and a back."},{"n":350,"w":"unconscious","p":"adjective","d":"not knowing or perceiving : not aware."},{"n":351,"w":"odorant","p":"adjective","d":"emitting a scent.","alt":["odourant"]},{"n":352,"w":"palazzo","p":"noun","d":"a palace or other large imposing residence."},{"n":353,"w":"finesse","p":"noun","d":"delicate skill : exquisite grace."},{"n":354,"w":"foliage","p":"noun","d":"leafage."},{"n":355,"w":"crocheted","p":"verb","d":"made of needlework consisting of the interlocking of looped stitches formed with a single thread and a hooked needle."},{"n":356,"w":"irrelevant","p":"adjective","d":"not applicable or pertinent."},{"n":357,"w":"curriculum","p":"noun","d":"the whole body of courses offered by an educational institution or one of its branches."},{"n":358,"w":"quizzically","p":"adverb","d":"in a questioning, curious manner."},{"n":359,"w":"apologetic","p":"adjective","d":"regretfully excusing or acknowledging."},{"n":360,"w":"diplomatically","p":"adverb","d":"in a manner employing tact and the effort to establish harmony and goodwill."},{"n":361,"w":"enigmatic","p":"adjective","d":"mysterious, puzzling."},{"n":362,"w":"increments","p":"plural noun","d":"growths in size, number, or value."},{"n":363,"w":"Delaware","p":"geographical entry","d":"state of the eastern U.S., capital Dover."},{"n":364,"w":"calibrate","p":"verb","d":"to adjust precisely for a particular function."},{"n":365,"w":"hypothesis","p":"noun","d":"a proposition tentatively assumed in order to draw out its logical or empirical consequences and so test its accord with facts that are known or may be determined."},{"n":366,"w":"reassurance","p":"noun","d":"the action of inspiring anew with courage, spirit, or hope or the state of being so inspired."},{"n":367,"w":"undulating","p":"adjective","d":"rising and falling in waves : fluctuating."},{"n":368,"w":"credenza","p":"noun","d":"a sideboard, buffet, or bookcase patterned after an elaborate cupboard of the Renaissance period; especially : one without legs whose base rests flat on the floor."},{"n":369,"w":"comprehensible","p":"adjective","d":"capable of being understood : intelligible, conceivable."},{"n":370,"w":"protectorate","p":"noun","d":"a territory that is controlled politically by a larger, more powerful state especially for foreign relations and defense."},{"n":371,"w":"brazier","p":"noun","d":"a cooking utensil in which the food to be cooked is exposed to the source of heat (as live coals or electricity) through a wire grill.","alt":["brasier"]},{"n":372,"w":"phenomenon","p":"noun","d":"an exceptional, unusual, or abnormal thing or occurrence."},{"n":373,"w":"trenchant","p":"adjective","d":"sharply perceptive : penetrating."},{"n":374,"w":"pulmonary","p":"adjective","d":"of, relating to, or associated with the lungs."},{"n":375,"w":"phantasmal","p":"adjective","d":"like a figment of the imagination : illusive, spectral, unreal."},{"n":376,"w":"alleviate","p":"verb","d":"to lighten : to lessen : to relieve."},{"n":377,"w":"despondent","p":"adjective","d":"feeling extreme discouragement, dejection, or depression."},{"n":378,"w":"approximation","p":"noun","d":"an approach especially to a correct estimate or to a given quantity."},{"n":379,"w":"arachnid","p":"noun","d":"one of a large class of arthropods including scorpions, spiders, and mites."},{"n":380,"w":"legation","p":"noun","d":"a diplomatic mission in a foreign country headed by a minister."},{"n":381,"w":"echolocation","p":"noun","d":"a process of animal orientation and navigation that involves emission of high-frequency sounds that are reflected back from environing surfaces."},{"n":382,"w":"censers","p":"plural noun","d":"vessels for burning material used to produce a fragrant odor ; especially : such vessels swung on chains in a religious ritual."},{"n":383,"w":"affinities","p":"plural noun","d":"attractions to or likings for something."},{"n":384,"w":"diffidence","p":"noun","d":"distrust of oneself or of one’s own powers : modest reserve."},{"n":385,"w":"conflagration","p":"noun","d":"a large disastrous fire involving many buildings."},{"n":386,"w":"pathologically","p":"adverb","d":"in a diseased manner."},{"n":387,"w":"embodiment","p":"noun","d":"a thing in which something (as a soul, idea, principle or type) is made concrete by expression in perceptible form : an incarnation."},{"n":388,"w":"butane","p":"noun","d":"either of two flammable gaseous hydrocarbons obtained usually from petroleum or natural gas and occurring in gasoline and in liquefied petroleum gas."},{"n":389,"w":"thermotaxis","p":"noun","d":"the regulation of body temperature."},{"n":390,"w":"glycerin","p":"noun","d":"a sweet syrupy alcohol that is formed by fermentation of sugars, and used chiefly as a solvent and plasticizer, as a moistening agent, emollient, and lubricant, and as an emulsifying agent.","alt":["glycerine"]},{"n":391,"w":"porpoises","p":"plural noun","d":"small toothed whales that tend to live in a community rather than alone."},{"n":392,"w":"cataract","p":"noun","d":"a clouding of the lens of the eye varying in degree from slight to complete opacity and obstructing the passage of light."},{"n":393,"w":"inaugurate","p":"verb","d":"to introduce or induct into an office with suitable ceremonies or solemnities : to invest with power or authority in a formal manner."},{"n":394,"w":"alabaster","p":"adjective","d":"having a nearly white color and a surface that spreads out light."},{"n":395,"w":"psychological","p":"adjective","d":"relating to, arising in, or acting through the mind especially in its affective or cognitive functions."},{"n":396,"w":"quiche","p":"noun","d":"a baked custard pie usually having an added savory ingredient (as chopped ham, seafood, or vegetables)."},{"n":397,"w":"bioluminescence","p":"noun","d":"the emission of light from living organisms (such as fireflies, dinoflagellates, and bacteria)."},{"n":398,"w":"arugula","p":"noun","d":"a European annual herb with many leaves and whitish yellow flowers that is grown to use in salad."},{"n":399,"w":"assemblage","p":"noun","d":"a collection of individuals or of particular things : an aggregation."},{"n":400,"w":"euphemism","p":"noun","d":"a polite, tactful, or less explicit term used to avoid the direct naming of an unpleasant, painful, or frightening reality."},{"n":401,"w":"chickadee","p":"noun","d":"any of several small, crestless American birds usually having the crown of the head darker than the body plumage."},{"n":402,"w":"vibrometer","p":"noun","d":"an instrument to observe, measure, and record quivering or trembling motion."},{"n":403,"w":"leprosy","p":"noun","d":"a chronic disease characterized by the formation of nodules on the surface of the body that are accompanied by loss of sensation followed sooner or later by involvement of nerves."},{"n":404,"w":"acolyte","p":"noun","d":"one who attends or assists : a follower."},{"n":405,"w":"asymmetric","p":"adjective","d":"not characterized by balanced proportions."},{"n":406,"w":"mayonnaise","p":"noun","d":"a semisolid dressing made by emulsifying a mixture of raw eggs or egg yolks, vegetable oil, and vinegar or lemon juice usually together with salt and condiments."},{"n":407,"w":"eureka","p":"interjection","d":"– used to express triumph concerning a discovery."},{"n":408,"w":"innocuous","p":"adjective","d":"not likely to arouse hostility or give offense : inoffensive."},{"n":409,"w":"shar-pei","p":"noun","d":"any of an ancient breed of dogs originating in China that have loose wrinkled skin especially when young, a short bristly coat, blue-black tongue, and wide blunt muzzle."},{"n":410,"w":"sputum","p":"noun","d":"something spit out and usually consisting of saliva with or without mucus or other materials from the respiratory passages."},{"n":411,"w":"annelids","p":"plural noun","d":"animals such as earthworms and leeches."},{"n":412,"w":"Tripoli","p":"noun","d":"capital city and port on the Mediterranean Sea in northwestern Libya."},{"n":413,"w":"endothermy","p":"noun","d":"physiological regulation of body temperature by metabolic means; especially : the property or state of being warm-blooded."},{"n":414,"w":"cerulean","p":"adjective","d":"somewhat resembling the blue of the sky. bee prep and parent resources! Scripps National Spelling Bee 22"},{"n":415,"w":"kerosene","p":"noun","d":"a flammable hydrocarbon oil usually obtained by distillation of petroleum and used as a fuel, solvent, and thinner.","alt":["kerosine"]},{"n":416,"w":"neurological","p":"adjective","d":"of or relating to the scientific study of the nervous system."},{"n":417,"w":"éclair","p":"noun","d":"a usually chocolate-frosted oblong cream puff with whipped cream or custard filling."},{"n":418,"w":"cul-de-sac","p":"noun","d":"a street or passage closed at one end."},{"n":419,"w":"Pennsylvania","p":"geographical entry","d":"state in the northeastern U.S. that has the Delaware River as its eastern border and borders on Lake Erie in the northwest."},{"n":420,"w":"mysticetes","p":"plural noun","d":"large whales typically of colder waters that lack teeth but have baleen plates in the upper jaw which are used to filter chiefly small crustaceans (such as krill) out of large quantities of seawater."},{"n":421,"w":"irascibility","p":"noun","d":"the quality or state of having or showing a disposition to be easily enraged."},{"n":422,"w":"electrolytes","p":"plural noun","d":"substances (as acids, bases, or salts) that when dissolved in a suitable solvent (as water) or when fused become ionic conductors."},{"n":423,"w":"ampulla","p":"noun","d":"a vessel in which holy oil is kept."},{"n":424,"w":"Eritrea","p":"geographical entry","d":"country of northeastern Africa; became part of Ethiopia in 1962 and then became independent in 1993."},{"n":425,"w":"a cappella","p":"adverb","d":"in a style marked by the absence of instrumental accompaniment."},{"n":426,"w":"ototoxic","p":"adjective","d":"producing, involving, or being adverse effects on organs or nerves involved in hearing or balance."},{"n":427,"w":"sensilla","p":"plural noun","d":"simple epithelial sense organs composed of one or a few cells with a nerve connection and usually taking the form of a spine, plate, rod, cone, or peg."},{"n":428,"w":"forsythia","p":"noun","d":"any plant of a small genus of ornamental shrubs with opposite leaves and bright yellow bell-shaped flowers which appear before the leaves in early spring."},{"n":429,"w":"Amharic","p":"noun","d":"the Semitic language that is the official language of Ethiopia."},{"n":430,"w":"Aphrodite","p":"noun","d":"the Greek goddess of love and beauty."},{"n":431,"w":"eponymous","p":"adjective","d":"bearing the name of, being, or relating to one for whom or which something is named."},{"n":432,"w":"salicylic acid","p":"noun","d":"a crystalline phenolic acid found in many plants that is used especially in making pharmaceuticals and dyes, and as an antiseptic and disinfectant especially in treating skin diseases."},{"n":433,"w":"Gloucester","p":"noun","d":"a hard cheese resembling derby."},{"n":434,"w":"bogong moth","p":"noun","d":"an Australian moth that is made into a paste and eaten by the aborigines when the moths estivate in huge clusters in rocky mountains."},{"n":435,"w":"Presbyterian","p":"adjective","d":"relating to a Protestant Christian church that is governed by a graded system of representative ecclesiastical bodies and is traditionally Calvinistic in doctrine."},{"n":436,"w":"stomatopods","p":"plural noun","d":"crustaceans that burrow in mud or beneath stones in shallow water along the seashore."},{"n":437,"w":"prosciutto","p":"noun","d":"dry-cured spiced ham."},{"n":438,"w":"yakuza","p":"noun","d":"a Japanese member of a gang of criminals."},{"n":439,"w":"Sierra Leone","p":"geographical entry","d":"country in western Africa on the Atlantic."},{"n":440,"w":"frankincense","p":"noun","d":"a gum resin containing oil obtained from East African or Arabian trees, valued in ancient times in worship and for embalming and scenting, and still an important resin used to produce a fragrant odor when burned."},{"n":441,"w":"chitinous","p":"adjective","d":"of or like a substance that forms part of the hard outer covering of insects, crustaceans, and some other invertebrates."},{"n":442,"w":"Krio","p":"noun","d":"a pidgin English spoken in Sierra Leone."},{"n":443,"w":"vibrissae","p":"plural noun","d":"the stiff hairs that grow about the nostrils or on other parts of the face in many mammals (as the whiskers of a cat or the hairs of the nostrils of humans)."},{"n":444,"w":"solenodon","p":"noun","d":"any mammal of a small genus of rare insectivorous mammals of Cuba and Haiti that are nearly two feet long and have a long snout, hard fur, and a long scaly tail."},{"n":445,"w":"trichobothria","p":"plural noun","d":"sensory hairs on an arthropod or other invertebrate."},{"n":446,"w":"Addis Ababa","p":"geographical entry","d":"city and national capital, central Ethiopia."},{"n":447,"w":"Bildungsroman","p":"noun","d":"a novel about the usually early development or spiritual education of the main character."},{"n":448,"w":"lactobacillus","p":"noun","d":"a bacterium of a genus of lactic-acid-forming bacteria."},{"n":449,"w":"Cappadocia","p":"geographical entry","d":"ancient district of eastern Asia Minor chiefly in the valley of the upper Kızıl Irmak in modern Turkey."},{"n":450,"w":"spes phthisica","p":"noun","d":"a state of euphoria believed to occur in patients with pulmonary tuberculosis."}];
+const BY_N = {}; WORDS.forEach(w => BY_N[w.n] = w);
+const LEVELS = [
+  {id:1, from:1,   to:150, name:'Level 1', sub:'Words 1–150'},
+  {id:2, from:151, to:300, name:'Level 2', sub:'Words 151–300'},
+  {id:3, from:301, to:450, name:'Level 3', sub:'Words 301–450'}
+];
+const ROUND = 10;
+
+/* ---------- storage ---------- */
+const KEY = 'aaraSpellingBee.v1';
+let S = (() => {
+  const d = {name:'Aara', level:1, stars:0, tricky:[], learned:{}, mod:null, modPrefs:null};
+  try { const r = localStorage.getItem(KEY); if (r) Object.assign(d, JSON.parse(r)); } catch(e) {}
+  return d;
+})();
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
+
+/* ---------- helpers ---------- */
+const app = document.getElementById('app');
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const levelOf = n => n <= 150 ? 1 : n <= 300 ? 2 : 3;
+const levelWords = id => { const L = LEVELS[id - 1]; return WORDS.filter(w => w.n >= L.from && w.n <= L.to); };
+const norm = s => s.trim().toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ');
+const isRight = (w, a) => [w.w, ...(w.alt || [])].some(x => x.toLowerCase() === a);
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function maskDef(w){
+  const re = new RegExp('\\b' + reEsc(w.w) + '(s|es|ed|ing)?\\b', 'gi');
+  return esc(w.d).replace(re, '<span class="blank"></span>');
+}
+const speakDef = w => w.d.replace(/^—\s*/, '').replace(/\s:\s/g, ', ');
+function addTricky(n){ if (!S.tricky.includes(n)) S.tricky.push(n); save(); }
+function removeTricky(n){ S.tricky = S.tricky.filter(x => x !== n); save(); }
+function toast(msg){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 1800); }
+function confetti(count = 28){
+  const em = ['🐝','🌼','⭐','🍯','🌟','🌸'];
+  for (let i = 0; i < count; i++) {
+    const c = document.createElement('div'); c.className = 'confetti';
+    c.textContent = em[i % em.length];
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.animationDuration = (1.6 + Math.random() * 1.6) + 's';
+    c.style.animationDelay = (Math.random() * .4) + 's';
+    document.body.appendChild(c); setTimeout(() => c.remove(), 3800);
+  }
+}
+const BEE = (cls = '') => `<svg class="bee ${cls}" viewBox="0 0 130 100" aria-hidden="true">
+  <defs><clipPath id="bb${cls}"><ellipse cx="62" cy="62" rx="40" ry="29"/></clipPath></defs>
+  <ellipse cx="50" cy="28" rx="21" ry="15" fill="#E8F4FF" stroke="#3A2A17" stroke-width="3" transform="rotate(-25 50 28)"/>
+  <ellipse cx="74" cy="26" rx="19" ry="14" fill="#E8F4FF" stroke="#3A2A17" stroke-width="3" transform="rotate(22 74 26)"/>
+  <path d="M22 62 L8 58 L22 70 Z" fill="#3A2A17"/>
+  <ellipse cx="62" cy="62" rx="40" ry="29" fill="#F6B915"/>
+  <g clip-path="url(#bb${cls})" fill="#3A2A17"><rect x="34" y="20" width="10" height="90"/><rect x="54" y="20" width="10" height="90"/></g>
+  <ellipse cx="62" cy="62" rx="40" ry="29" fill="none" stroke="#3A2A17" stroke-width="3"/>
+  <circle cx="86" cy="55" r="5.5" fill="#3A2A17"/><circle cx="88" cy="53" r="1.8" fill="#fff"/>
+  <path d="M80 70 Q88 77 96 68" fill="none" stroke="#3A2A17" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="96" cy="64" r="4" fill="#F59AA0" opacity=".8"/>
+  <path d="M88 36 Q92 20 104 16" fill="none" stroke="#3A2A17" stroke-width="3" stroke-linecap="round"/><circle cx="105" cy="15" r="4" fill="#3A2A17"/>
+</svg>`;
+
+/* ---------- speech ---------- */
+let VOICE = null;
+function pickVoice(){
+  if (!('speechSynthesis' in window)) return;
+  const vs = speechSynthesis.getVoices();
+  VOICE = vs.find(v => /en[-_]US/i.test(v.lang) && /Samantha|Google US English|Jenny|Aria|Ava|Allison/i.test(v.name))
+       || vs.find(v => /en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+}
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(text, rate = 0.85){
+  if (!('speechSynthesis' in window)) { toast('This browser can’t speak words out loud'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  if (VOICE) u.voice = VOICE;
+  u.lang = 'en-US'; u.rate = rate;
+  speechSynthesis.speak(u);
+}
+const letterNames = w => w.split('').map(c => c === ' ' ? 'space' : c === '-' ? 'hyphen' : c.toUpperCase()).join(', ');
+const spellOut = w => say(letterNames(w), 0.6);
+
+/* ---------- actions (event delegation) ---------- */
+const ACT = {};
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  const f = ACT[b.dataset.act];
+  if (f) f(b.dataset, b);
+});
+
+/* ================= HOME ================= */
+function home(){
+  speechSynthesis && speechSynthesis.cancel && speechSynthesis.cancel();
+  app.innerHTML = `
+  <header class="hero">${BEE()}
+    <h1>${esc(S.name)}’s Spelling Bee</h1>
+    <p class="muted">450 words to spell and learn</p>
+  </header>
+  <div class="mode-grid">
+    <button class="mode student" data-act="studentHome"><span class="em">🎒</span><b>Student</b><span>Play word games and earn stars</span></button>
+    <button class="mode moderator" data-act="modSetup"><span class="em">🎤</span><b>Moderator</b><span>Run a practice bee, like the real one (for grown-ups)</span></button>
+  </div>
+  <div class="foot">
+    <button class="link" data-act="wordList">Browse all 450 words</button>
+    <p class="muted" style="font-size:.9rem">2026–2027 School Spelling Bee Study List</p>
+  </div>`;
+  window.scrollTo(0, 0);
+}
+ACT.home = home;
+
+/* ================= STUDENT ================= */
+function learnedIn(id){ const L = LEVELS[id - 1]; return Object.keys(S.learned).filter(n => n >= L.from && n <= L.to).length; }
+function studentHome(){
+  const lv = LEVELS.map(L => {
+    const k = learnedIn(L.id), pct = Math.round(k / 150 * 100);
+    return `<button class="lvl ${S.level === L.id ? 'on' : ''}" data-act="setLevel" data-level="${L.id}">
+      <b>${L.name}</b><small>${L.sub}</small><div class="bar"><i style="width:${pct}%"></i></div><small>${k} learned</small></button>`;
+  }).join('');
+  const t = S.tricky.length;
+  app.innerHTML = `
+  <div class="topbar"><button class="icon-btn" data-act="home" aria-label="Home">←</button><div class="grow"></div><div class="pill honey">⭐ ${S.stars} stars</div></div>
+  <div class="hello">${BEE('sm')}<div><h2>Hi ${esc(S.name)}! 👋</h2><p class="muted">Pick a level, then pick a game.</p></div></div>
+  <div class="levels">${lv}</div>
+  <div class="games">
+    <button class="game g-spell" data-act="play" data-type="spell"><span class="em">🎧</span><b>Listen &amp; Spell</b><span>Hear it, then type it</span></button>
+    <button class="game g-mean" data-act="play" data-type="meaning"><span class="em">🧩</span><b>Meaning Match</b><span>Which word means this?</span></button>
+    <button class="game g-scram" data-act="play" data-type="scramble"><span class="em">🔤</span><b>Letter Scramble</b><span>Put the letters in order</span></button>
+    <button class="game g-trick" data-act="play" data-type="spell" data-src="tricky" ${t ? '' : 'disabled'}><span class="em">💪</span><b>Tricky Words</b><span>${t ? `${t} word${t > 1 ? 's' : ''} to practice` : 'Words you miss show up here'}</span></button>
+  </div>
+  <p class="tip">A word counts as <b>learned</b> when you spell it right on the first try with no hints.</p>`;
+  window.scrollTo(0, 0);
+}
+ACT.studentHome = studentHome;
+ACT.setLevel = d => { S.level = +d.level; save(); studentHome(); };
+
+let G = null;
+const cur = () => G.list[G.i];
+function startGame(type, src = 'level'){
+  let pool = src === 'tricky' ? S.tricky.map(n => BY_N[n]).filter(Boolean) : levelWords(S.level);
+  if (type === 'scramble') pool = pool.filter(w => /^[a-z]+$/i.test(w.w) && w.w.length <= 12);
+  if (!pool.length) { toast('No words to play yet!'); return; }
+  let list;
+  if (src === 'tricky') list = shuffle(pool).slice(0, ROUND);
+  else {
+    const fresh = shuffle(pool.filter(w => !S.learned[w.n])), old = shuffle(pool.filter(w => S.learned[w.n]));
+    list = fresh.slice(0, ROUND - 2).concat(old.slice(0, 2));
+    const rest = fresh.slice(ROUND - 2).concat(old.slice(2));
+    while (list.length < ROUND && rest.length) list.push(rest.shift());
+    list = shuffle(list);
+  }
+  G = {type, src, list, i:0, stars:0, results:[]};
+  question();
+}
+ACT.play = d => startGame(d.type, d.src || 'level');
+ACT.again = () => startGame(G.type, G.src);
+ACT.quitGame = () => { speechSynthesis.cancel(); studentHome(); };
+
+function shell(inner){
+  const dots = G.list.map((_, i) => {
+    const r = G.results[i];
+    return `<span class="dot ${r ? (r.ok ? 'ok' : 'miss') : i === G.i ? 'now' : ''}"></span>`;
+  }).join('');
+  return `<div class="topbar"><button class="icon-btn" data-act="quitGame" aria-label="Stop playing">✕</button><div class="dots">${dots}</div><div class="pill honey">⭐ ${G.stars}</div></div>
+  <div class="card q" id="qcard">${inner}</div>`;
+}
+function question(){
+  G.tries = 0; G.hints = 0; G.done = false; G.locked = false;
+  if (G.type === 'spell') qSpell();
+  else if (G.type === 'meaning') qMeaning();
+  else qScramble();
+  window.scrollTo(0, 0);
+}
+function finishQ(ok, stars){
+  if (G.done) return; G.done = true;
+  const w = cur();
+  G.results[G.i] = {n: w.n, ok};
+  G.stars += stars; S.stars += stars;
+  if (!ok) addTricky(w.n);
+  save();
+  const tb = document.querySelector('.topbar'); if (tb) tb.outerHTML = shell('').split('<div class="card')[0];
+}
+const starStr = k => k ? '⭐'.repeat(k) : '';
+const PRAISE = ['Yes!','Awesome!','You got it!','Super!','Buzz-tastic!','Great job!','Perfect!','Wow!'];
+const praise = () => PRAISE[Math.floor(Math.random() * PRAISE.length)];
+function nextBtn(){ const last = G.i >= G.list.length - 1; return `<button class="btn primary big" id="nextBtn" data-act="next">${last ? 'See my stars ⭐' : 'Next word →'}</button>`; }
+ACT.next = () => { G.i++; if (G.i >= G.list.length) results(); else question(); };
+ACT.sayWord = () => say(cur().w);
+ACT.sayWordSlow = () => say(cur().w, 0.5);
+ACT.sayDef = () => say(speakDef(cur()));
+ACT.spellOut = () => spellOut(cur().w);
+const lettersHTML = (s, cls = '') => `<div class="letters ${cls}">${s.split('').map((c, i) => `<span class="${c === ' ' ? 'sp' : ''}" style="animation-delay:${i * .06}s">${esc(c)}</span>`).join('')}</div>`;
+
+/* --- Listen & Spell --- */
+function qSpell(){
+  const w = cur();
+  app.innerHTML = shell(`
+    <div class="prompt-title">Listen, then spell the word</div>
+    <button class="big-speak" data-act="sayWord" aria-label="Hear the word">🔊</button>
+    <div class="row"><button class="chip-btn" data-act="sayWordSlow">🐢 Say it slowly</button><button class="chip-btn" data-act="sayDef">📖 Read the meaning</button></div>
+    <div class="meaning"><span class="pos">${esc(w.p)}</span>${maskDef(w)}</div>
+    <div class="hint" id="hint"></div>
+    <form class="spell-form" id="spellForm" autocomplete="off">
+      <input id="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="type it here" aria-label="Your spelling">
+      <button class="btn primary" type="submit">Check</button>
+    </form>
+    <button class="chip-btn" id="hintBtn" data-act="hint">💡 Hint</button>
+    <div class="feedback" id="fb"></div>`);
+  $('#spellForm').addEventListener('submit', e => { e.preventDefault(); checkSpell(); });
+  $('#ans').focus();
+  say(w.w);
+}
+ACT.hint = () => {
+  if (G.done) return;
+  const w = cur().w; const max = w.replace(/[ -]/g, '').length - 1;
+  if (G.hints >= max) return;
+  G.hints++;
+  let shown = 0;
+  $('#hint').textContent = w.split('').map(c => (c === ' ' || c === '-') ? c : (shown++ < G.hints ? c.toLowerCase() : '_')).join('');
+  $('#ans').focus();
+};
+function checkSpell(){
+  if (G.done) return;
+  const w = cur(), inp = $('#ans'), a = norm(inp.value);
+  if (!a) { inp.focus(); return; }
+  const fb = $('#fb');
+  if (isRight(w, a)) {
+    const stars = G.tries === 0 ? (G.hints === 0 ? 3 : 2) : 1;
+    if (G.tries === 0 && G.hints === 0) { S.learned[w.n] = 1; if (G.src === 'tricky') removeTricky(w.n); }
+    finishQ(true, stars);
+    inp.disabled = true; $('#hintBtn').style.display = 'none';
+    fb.innerHTML = `<div class="fb good"><b>${praise()}</b> ${starStr(stars)}${lettersHTML(w.w, 'reveal')}</div>${nextBtn()}`;
+    say(praise()); confetti(14);
+    $('#nextBtn').focus();
+  } else {
+    G.tries++;
+    const target = w.w.toLowerCase();
+    if (G.tries < 2) {
+      const cmp = a.split('').map((c, i) => `<span class="${c === ' ' ? 'sp' : c === target[i] ? 'g' : 'r'}">${esc(c)}</span>`).join('');
+      fb.innerHTML = `<div class="fb bad"><b>So close! Try one more time.</b><div class="letters">${cmp}</div>
+        <div style="margin-top:8px;font-size:1rem">Green letters are in the right spot. The word has <b>${target.replace(/[ -]/g, '').length}</b> letters.</div></div>`;
+      $('#qcard').classList.add('shake'); setTimeout(() => $('#qcard') && $('#qcard').classList.remove('shake'), 450);
+      inp.select(); say('Try again');
+    } else {
+      finishQ(false, 0);
+      inp.disabled = true; $('#hintBtn').style.display = 'none';
+      fb.innerHTML = `<div class="fb info"><b>Here’s how to spell it:</b>${lettersHTML(w.w, 'reveal')}
+        <div style="margin-top:8px;font-size:1rem">It’s saved in your Tricky Words so you can practice it again.</div></div>
+        <div class="row"><button class="btn" data-act="spellOut">🔊 Spell it out loud</button>${nextBtn()}</div>`;
+      spellOut(w.w);
+    }
+  }
+}
+
+/* --- Meaning Match --- */
+function distractors(w, k){
+  const pool = levelWords(levelOf(w.n)).filter(x => x.n !== w.n && x.w.toLowerCase() !== w.w.toLowerCase());
+  const same = shuffle(pool.filter(x => x.p === w.p)), other = shuffle(pool.filter(x => x.p !== w.p));
+  return same.concat(other).slice(0, k);
+}
+function qMeaning(){
+  const w = cur();
+  const opts = shuffle([w, ...distractors(w, 3)]);
+  app.innerHTML = shell(`
+    <div class="prompt-title">Which word means…</div>
+    <div class="meaning big"><span class="pos">${esc(w.p)}</span>${maskDef(w)}</div>
+    <button class="chip-btn" data-act="sayDef">🔊 Read it to me</button>
+    <div class="options">${opts.map(o => `<button class="opt" data-act="pick" data-n="${o.n}">${esc(o.w)}</button>`).join('')}</div>
+    <div class="feedback" id="fb"></div>`);
+  say(speakDef(w));
+}
+ACT.pick = (d, b) => {
+  if (G.done) return;
+  const w = cur();
+  if (+d.n === w.n) {
+    const stars = G.tries === 0 ? 3 : G.tries === 1 ? 2 : 1;
+    finishQ(G.tries === 0, stars);
+    if (G.tries === 0) removeTricky(w.n);
+    b.classList.add('right');
+    document.querySelectorAll('.opt').forEach(o => o.disabled = true);
+    $('#fb').innerHTML = `<div class="fb good"><b>${praise()}</b> “${esc(w.w)}” is the word. ${starStr(stars)}</div>${nextBtn()}`;
+    say(w.w); confetti(14);
+  } else {
+    G.tries++;
+    b.classList.add('wrong'); b.disabled = true;
+    $('#fb').innerHTML = `<div class="fb bad"><b>Not that one. Try again!</b></div>`;
+    say('Try again');
+  }
+};
+
+/* --- Letter Scramble --- */
+function qScramble(){
+  const w = cur(), letters = w.w.toLowerCase().split('');
+  let tiles;
+  do { tiles = shuffle(letters.map((c, id) => ({c, id}))); }
+  while (letters.length > 1 && new Set(letters).size > 1 && tiles.map(t => t.c).join('') === letters.join(''));
+  G.tiles = tiles; G.picked = []; G.target = letters.join('');
+  app.innerHTML = shell(`
+    <div class="prompt-title">Tap the letters to spell the word</div>
+    <div class="row"><button class="big-speak" style="width:92px;height:92px;font-size:2.4rem" data-act="sayWord" aria-label="Hear the word">🔊</button></div>
+    <div class="meaning"><span class="pos">${esc(w.p)}</span>${maskDef(w)}</div>
+    <div class="slots" id="slots"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="row" id="scrTools"><button class="chip-btn" data-act="undo">⌫ Undo</button><button class="chip-btn" data-act="clearTiles">↺ Start over</button><button class="chip-btn" data-act="shint">💡 Hint</button></div>
+    <div class="feedback" id="fb"></div>`);
+  drawScramble();
+  say(w.w);
+}
+function drawScramble(marks){
+  const n = G.target.length;
+  $('#slots').innerHTML = Array.from({length:n}, (_, i) => {
+    const id = G.picked[i]; const t = id != null ? G.tiles.find(t => t.id === id) : null;
+    const cls = marks ? (marks[i] || '') : (t ? 'f' : '');
+    return `<div class="slot ${cls}" style="width:min(48px,calc((100% - ${(n - 1) * 6}px) / ${n}))">${t ? esc(t.c) : ''}</div>`;
+  }).join('');
+  $('#tiles').innerHTML = G.tiles.map(t => `<button class="tile ${G.picked.includes(t.id) ? 'used' : ''}" data-act="tile" data-id="${t.id}">${esc(t.c)}</button>`).join('');
+}
+const pickedWord = () => G.picked.map(id => G.tiles.find(t => t.id === id).c).join('');
+function correctPrefix(){ const p = pickedWord(); let k = 0; while (k < p.length && p[k] === G.target[k]) k++; return k; }
+ACT.tile = d => {
+  if (G.done || G.locked) return;
+  G.picked.push(+d.id); drawScramble();
+  if (G.picked.length === G.target.length) checkScramble();
+};
+ACT.undo = () => { if (G.done || G.locked) return; G.picked.pop(); drawScramble(); };
+ACT.clearTiles = () => { if (G.done || G.locked) return; G.picked = []; drawScramble(); };
+ACT.shint = () => {
+  if (G.done || G.locked) return;
+  G.hints++;
+  G.picked = G.picked.slice(0, correctPrefix());
+  const need = G.target[G.picked.length];
+  const t = G.tiles.find(t => t.c === need && !G.picked.includes(t.id));
+  if (t) G.picked.push(t.id);
+  drawScramble();
+  if (G.picked.length === G.target.length) checkScramble();
+};
+function checkScramble(){
+  const w = cur(), p = pickedWord();
+  if (p === G.target) {
+    const stars = G.tries === 0 && G.hints === 0 ? 3 : G.tries <= 1 ? 2 : 1;
+    finishQ(true, stars);
+    if (G.tries === 0 && G.hints === 0) removeTricky(w.n);
+    drawScramble(G.target.split('').map(() => 'g'));
+    $('#tiles').style.display = 'none'; $('#scrTools').style.display = 'none';
+    $('#fb').innerHTML = `<div class="fb good"><b>${praise()}</b> You spelled <b>${esc(w.w)}</b>! ${starStr(stars)}</div>${nextBtn()}`;
+    say(w.w); confetti(14);
+    return;
+  }
+  G.tries++;
+  const k = correctPrefix();
+  drawScramble(p.split('').map((c, i) => c === G.target[i] ? 'g' : 'r'));
+  $('#slots').classList.add('shake');
+  if (G.tries >= 3) {
+    finishQ(false, 0);
+    G.locked = true;
+    setTimeout(() => {
+      G.picked = [];
+      G.target.split('').forEach(c => { const t = G.tiles.find(t => t.c === c && !G.picked.includes(t.id)); G.picked.push(t.id); });
+      drawScramble(G.target.split('').map(() => 'g'));
+      $('#tiles').style.display = 'none'; $('#scrTools').style.display = 'none';
+      $('#fb').innerHTML = `<div class="fb info"><b>Here’s the word: ${esc(w.w)}</b><div style="margin-top:6px;font-size:1rem">It’s saved in your Tricky Words.</div></div>
+        <div class="row"><button class="btn" data-act="spellOut">🔊 Spell it out loud</button>${nextBtn()}</div>`;
+      G.locked = false; spellOut(w.w);
+    }, 900);
+    return;
+  }
+  $('#fb').innerHTML = `<div class="fb bad"><b>Almost!</b> ${k ? 'The green letters are right. Keep going!' : 'Try a different first letter.'}</div>`;
+  say('Almost!');
+  G.locked = true;
+  setTimeout(() => { G.locked = false; if (G.done) return; $('#slots').classList.remove('shake'); G.picked = G.picked.slice(0, k); drawScramble(); }, 1100);
+}
+
+/* --- results --- */
+function results(){
+  const ok = G.results.filter(r => r.ok).length, n = G.results.length, max = n * 3;
+  const msg = ok / n >= .9 ? 'Amazing! You’re a spelling superstar!' : ok / n >= .6 ? 'Great work! Keep buzzing!' : 'Nice practice! Every try makes you stronger.';
+  app.innerHTML = `
+  <div class="topbar"><button class="icon-btn" data-act="studentHome" aria-label="Back">←</button><div class="grow"></div><div class="pill honey">⭐ ${S.stars} total</div></div>
+  <div class="card q">
+    ${BEE()}
+    <h2 style="font-size:1.9rem">${msg}</h2>
+    <div class="result-stars">⭐ ${G.stars} <span class="muted" style="font-size:1.3rem">/ ${max}</span></div>
+    <p class="muted" style="font-size:1.1rem">You got ${ok} of ${n} right on the first try.</p>
+    <div class="word-list">${G.results.map(r => { const w = BY_N[r.n]; return `<div class="wl-item"><span>${r.ok ? '✅' : '💪'}</span><b>${esc(w.w)}</b><button class="chip-btn" data-act="sayN" data-n="${w.n}" aria-label="Hear ${esc(w.w)}">🔊</button></div>`; }).join('')}</div>
+    <div class="row"><button class="btn primary big" data-act="again">Play again</button><button class="btn big" data-act="studentHome">Pick another game</button></div>
+  </div>`;
+  confetti(40); say(msg);
+  window.scrollTo(0, 0);
+}
+ACT.sayN = d => say(BY_N[d.n].w);
+
+/* ================= MODERATOR ================= */
+function modSetup(){
+  const P = Object.assign({range:'1', from:1, to:150, order:'shuffle', limit:'0', auto:true, cover:false}, S.modPrefs || {});
+  const M = S.mod;
+  const resume = M && M.pos < M.queue.length ? `<div class="resume"><div><b>Unfinished bee</b><br><span class="muted">${esc(M.name)} is on word ${M.pos + 1} of ${M.queue.length} · ✓ ${M.ok.length} ✗ ${M.miss.length}</span></div>
+    <button class="btn primary" data-act="modResume">Resume</button><button class="btn" data-act="modDiscard">Discard</button></div>` : '';
+  const seg = (name, val, items) => `<div class="seg">${items.map(([v, l]) => `<input type="radio" name="${name}" id="${name}-${v}" value="${v}" ${String(val) === v ? 'checked' : ''}><label for="${name}-${v}">${l}</label>`).join('')}</div>`;
+  app.innerHTML = `
+  <div class="topbar"><button class="icon-btn" data-act="home" aria-label="Home">←</button><h2 class="grow">Moderator</h2><button class="chip-btn" data-act="wordList">📚 Word list</button></div>
+  <div class="card setup">
+    ${resume}
+    <p class="muted" style="font-size:1.05rem;line-height:1.5">You read each word aloud (or tap 🔊 to have the computer say it). The speller spells it out loud, and you mark it right or wrong. Keep the screen facing you, or turn on <b>Cover the word</b>.</p>
+    <div class="field"><label for="mName">Speller’s name</label><input class="txt" id="mName" value="${esc(S.name)}" maxlength="30"></div>
+    <div class="field"><span class="lbl">Which words?</span>
+      ${seg('range', P.range, [['1','Level 1 (1–150)'],['2','Level 2 (151–300)'],['3','Level 3 (301–450)'],['all','All 450'],['custom','Pick numbers'],['tricky',`Tricky words (${S.tricky.length})`]])}
+      <div class="row" id="customRow" style="justify-content:flex-start;${P.range === 'custom' ? '' : 'display:none'}">From # <input class="txt num" id="mFrom" type="number" min="1" max="450" value="${P.from}"> to # <input class="txt num" id="mTo" type="number" min="1" max="450" value="${P.to}"></div>
+    </div>
+    <div class="field"><span class="lbl">Order</span>${seg('order', P.order, [['shuffle','Mixed up'],['inorder','In list order']])}</div>
+    <div class="field"><span class="lbl">Out after…</span>${seg('limit', P.limit, [['0','No outs (practice)'],['1','1 miss'],['2','2 misses'],['3','3 misses']])}</div>
+    <div class="field">
+      <label class="check"><input type="checkbox" id="mAuto" ${P.auto ? 'checked' : ''}> Say each new word automatically</label>
+      <label class="check"><input type="checkbox" id="mCover" ${P.cover ? 'checked' : ''}> Cover the word (tap it to peek)</label>
+    </div>
+    <button class="btn primary big" data-act="modStart">Start the bee 🎤</button>
+    <p class="notice">🗣️ The computer voice says most words well, but it can stumble on names, places and words from other languages (like <i>Aeolus</i> or <i>Bildungsroman</i>). For those, read the word yourself. The real bee’s official pronunciations are at merriam-webster.com.</p>
+  </div>`;
+  window.scrollTo(0, 0);
+}
+ACT.modSetup = modSetup;
+app.addEventListener('change', e => {
+  if (e.target.name === 'range') { const r = $('#customRow'); if (r) r.style.display = e.target.value === 'custom' ? '' : 'none'; }
+  if (e.target.id === 'runCover' && S.mod) { S.mod.cover = e.target.checked; save(); modRun(false); }
+  if (e.target.id === 'runAuto' && S.mod) { S.mod.auto = e.target.checked; save(); }
+});
+const radio = name => { const r = document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : null; };
+ACT.modStart = () => {
+  const name = ($('#mName').value || '').trim() || 'Speller';
+  S.name = name;
+  const P = {range: radio('range'), from: +$('#mFrom').value || 1, to: +$('#mTo').value || 450, order: radio('order'), limit: radio('limit'), auto: $('#mAuto').checked, cover: $('#mCover').checked};
+  S.modPrefs = P;
+  let list;
+  if (P.range === 'tricky') list = S.tricky.slice();
+  else if (P.range === 'all') list = WORDS.map(w => w.n);
+  else if (P.range === 'custom') { const a = Math.max(1, Math.min(P.from, P.to)), b = Math.min(450, Math.max(P.from, P.to)); list = WORDS.filter(w => w.n >= a && w.n <= b).map(w => w.n); }
+  else list = levelWords(+P.range).map(w => w.n);
+  if (!list.length) { toast(P.range === 'tricky' ? 'No tricky words yet' : 'No words in that range'); return; }
+  if (P.order === 'shuffle') list = shuffle(list); else list.sort((a, b) => a - b);
+  beginBee(list, P);
+};
+function beginBee(list, P){
+  S.mod = {name: S.name, queue: list, pos: 0, ok: [], miss: [], skip: [], limit: +P.limit, auto: P.auto, cover: P.cover, state: 'ask', P};
+  save(); modRun(true);
+}
+ACT.modResume = () => { S.mod.state = S.mod.state || 'ask'; modRun(true); };
+ACT.modDiscard = () => { S.mod = null; save(); modSetup(); };
+
+function modRun(speak){
+  const M = S.mod; if (!M) return modSetup();
+  const w = BY_N[M.queue[M.pos]];
+  const out = M.limit && M.miss.length >= M.limit;
+  const judged = M.state === 'missed';
+  app.innerHTML = `
+  <div class="topbar"><button class="chip-btn" data-act="modEnd">■ End bee</button><div class="grow center mod-meta">Word ${M.pos + 1} of ${M.queue.length}</div>
+    <div class="score"><span class="pill ok">✓ ${M.ok.length}</span><span class="pill no">✗ ${M.miss.length}${M.limit ? ` / ${M.limit}` : ''}</span></div></div>
+  <div class="card mod-card">
+    <div class="mod-meta">#${w.n} · ${esc(w.p)}</div>
+    <div class="mod-word ${M.cover && !judged ? 'covered' : ''}" id="modWord" data-act="peek" title="${M.cover ? 'Tap to peek' : ''}">${esc(w.w)}</div>
+    ${w.alt ? `<div class="mod-alt">Also accepted: <b>${w.alt.map(esc).join(', ')}</b></div>` : ''}
+    ${/[A-Z]/.test(w.w[0]) ? `<div class="mod-alt">Starts with a capital letter</div>` : ''}
+    <div class="mod-def">${esc(w.d)}</div>
+    <div class="tools">
+      <button class="chip-btn" data-act="modSay">🔊 Say word <kbd>S</kbd></button>
+      <button class="chip-btn" data-act="modDef">📖 Definition <kbd>D</kbd></button>
+      <button class="chip-btn" data-act="modPos">🏷️ Part of speech <kbd>P</kbd></button>
+      <button class="chip-btn" data-act="modSpell">🔡 Spell it out <kbd>L</kbd></button>
+    </div>
+    ${judged ? `
+      <div class="fb bad"><b>${esc(M.name)} missed it.</b> The correct spelling is:${lettersHTML(w.w, 'reveal')}</div>
+      <div class="row">${out ? `<button class="btn primary big" data-act="modNext">See results <kbd>N</kbd></button>` : `<button class="btn primary big" data-act="modNext">Next word → <kbd>N</kbd></button>`}<button class="btn" data-act="modUndo">Undo</button></div>`
+    : `
+      <div class="judge"><button class="btn good" data-act="modCorrect">✓ Correct <kbd style="background:rgba(255,255,255,.25);color:#fff">C</kbd></button><button class="btn bad" data-act="modMiss">✗ Missed <kbd style="background:rgba(255,255,255,.25);color:#fff">X</kbd></button></div>
+      <div class="row"><button class="link" data-act="modSkip">Skip this word <kbd>K</kbd></button>${M.pos > 0 ? `<button class="link" data-act="modBack">← Previous word</button>` : ''}</div>`}
+  </div>
+  <div class="opts-row">
+    <label class="check"><input type="checkbox" id="runCover" ${M.cover ? 'checked' : ''}> Cover the word</label>
+    <label class="check"><input type="checkbox" id="runAuto" ${M.auto ? 'checked' : ''}> Say new words automatically</label>
+  </div>
+  <p class="tip keys">Shortcuts: <kbd>S</kbd> say · <kbd>D</kbd> definition · <kbd>P</kbd> part of speech · <kbd>L</kbd> spell it out · <kbd>C</kbd> correct · <kbd>X</kbd> missed · <kbd>K</kbd> skip · <kbd>N</kbd> next</p>`;
+  if (speak && M.auto && !judged) say(w.w, 0.8);
+}
+const modW = () => BY_N[S.mod.queue[S.mod.pos]];
+ACT.modSay = () => say(modW().w, 0.8);
+ACT.modDef = () => say('The definition is: ' + speakDef(modW()));
+ACT.modPos = () => say('It is a ' + modW().p.replace('geographical entry', 'place name') + '.');
+ACT.modSpell = () => spellOut(modW().w);
+ACT.peek = () => { const el = $('#modWord'); if (el && el.classList.contains('covered')) el.classList.toggle('peek'); };
+function modAdvance(){
+  const M = S.mod; M.pos++; M.state = 'ask'; save();
+  if (M.pos >= M.queue.length) modSummary(); else modRun(true);
+}
+ACT.modCorrect = () => { const M = S.mod; if (M.state !== 'ask') return; M.ok.push(modW().n); modAdvance(); };
+ACT.modSkip = () => { const M = S.mod; if (M.state !== 'ask') return; M.skip.push(modW().n); modAdvance(); };
+ACT.modMiss = () => {
+  const M = S.mod; if (M.state !== 'ask') return;
+  const n = modW().n; M.miss.push(n); addTricky(n); M.state = 'missed'; save(); modRun(false);
+};
+ACT.modUndo = () => {
+  const M = S.mod; if (M.state !== 'missed') return;
+  const n = M.miss.pop(); if (!M.miss.includes(n)) removeTricky(n); M.state = 'ask'; save(); modRun(false);
+};
+ACT.modBack = () => {
+  const M = S.mod; if (M.pos === 0 || M.state !== 'ask') return;
+  M.pos--; const n = M.queue[M.pos];
+  [M.ok, M.miss, M.skip].forEach(a => { const i = a.lastIndexOf(n); if (i > -1) a.splice(i, 1); });
+  M.state = 'ask'; save(); modRun(false);
+};
+ACT.modNext = () => {
+  const M = S.mod;
+  if (M.limit && M.miss.length >= M.limit) { M.pos++; save(); modSummary(); return; }
+  modAdvance();
+};
+ACT.modEnd = () => { modSummary(); };
+let LAST = null;
+function modSummary(){
+  const M = S.mod; LAST = M; S.mod = null; save();
+  speechSynthesis.cancel();
+  const asked = M.ok.length + M.miss.length;
+  const pct = asked ? Math.round(M.ok.length / asked * 100) : 0;
+  const out = M.limit && M.miss.length >= M.limit;
+  app.innerHTML = `
+  <div class="topbar"><button class="icon-btn" data-act="modSetup" aria-label="Back">←</button><h2 class="grow">Bee results</h2></div>
+  <div class="card q">
+    ${BEE()}
+    <h2 style="font-size:1.9rem">${esc(M.name)} spelled ${M.ok.length} of ${asked} word${asked === 1 ? '' : 's'} correctly${asked ? ` (${pct}%)` : ''}</h2>
+    <p class="muted">${out ? `Reached ${M.limit} miss${M.limit > 1 ? 'es' : ''} on word ${Math.min(M.pos, M.queue.length)} of ${M.queue.length}.` : M.pos >= M.queue.length ? 'Finished the whole list!' : `Stopped at word ${M.pos + 1} of ${M.queue.length}.`}${M.skip.length ? ` ${M.skip.length} skipped.` : ''}</p>
+    ${M.miss.length ? `<h3 style="margin-top:8px">Words to practice</h3>
+      <div class="word-list">${M.miss.map(n => { const w = BY_N[n]; return `<div class="missed-item"><div class="top"><b>${esc(w.w)}</b><span class="muted">#${w.n}</span><button class="chip-btn" data-act="sayN" data-n="${n}" aria-label="Hear ${esc(w.w)}">🔊</button></div><span class="muted">${esc(w.p)} · ${esc(w.d)}</span></div>`; }).join('')}</div>
+      <p class="muted" style="font-size:.95rem">These are now in ${esc(M.name)}’s Tricky Words in Student mode.</p>
+      <div class="row"><button class="btn primary" data-act="modRequiz">Quiz the missed words again</button><button class="btn" data-act="copyMissed">📋 Copy list</button></div>`
+    : asked ? `<p style="font-size:1.3rem">No misses! 🏆</p>` : ''}
+    <div class="row"><button class="btn" data-act="modSetup">New bee</button><button class="btn" data-act="home">Home</button></div>
+  </div>`;
+  if (asked && pct >= 80) confetti(36);
+  window.scrollTo(0, 0);
+}
+ACT.modRequiz = () => { const P = Object.assign({}, LAST.P, {limit:'0'}); beginBee(shuffle(LAST.miss), P); };
+ACT.copyMissed = () => {
+  const txt = LAST.miss.map(n => { const w = BY_N[n]; return `${w.n}. ${w.w} (${w.p}): ${w.d}`; }).join('\n');
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Copied!'), () => toast('Couldn’t copy on this browser'));
+};
+document.addEventListener('keydown', e => {
+  if (!S.mod || !document.querySelector('.mod-card')) return;
+  if (e.target.matches('input, textarea, select') || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  const map = {s:'modSay', d:'modDef', p:'modPos', l:'modSpell', c:'modCorrect', x:'modMiss', k:'modSkip', n:'modNext'};
+  let act = map[k];
+  if (e.key === 'Enter' && S.mod.state === 'missed') act = 'modNext';
+  if (act === 'modNext' && S.mod.state !== 'missed') return;
+  if (act) { e.preventDefault(); ACT[act]({}); }
+});
+
+/* ================= WORD LIST ================= */
+let WL = {q:'', lvl:'all', from:'home'};
+function wordList(){
+  app.innerHTML = `
+  <div class="topbar"><button class="icon-btn" data-act="wlBack" aria-label="Back">←</button><h2 class="grow">All 450 words</h2></div>
+  <div class="card">
+    <div class="wl-tools">
+      <input class="txt" id="wlQ" placeholder="Search words or meanings" value="${esc(WL.q)}" autocomplete="off" spellcheck="false">
+      <select class="txt" id="wlL">
+        ${[['all','All levels'],['1','Level 1'],['2','Level 2'],['3','Level 3'],['tricky','Tricky words']].map(([v, l]) => `<option value="${v}" ${WL.lvl === v ? 'selected' : ''}>${l}</option>`).join('')}
+      </select>
+    </div>
+    <p class="muted" style="font-size:.92rem;margin-bottom:6px">🔊 hear a word · 💪 add it to (or remove it from) Tricky Words</p>
+    <div id="wlBody"></div>
+  </div>`;
+  $('#wlQ').addEventListener('input', e => { WL.q = e.target.value; drawWL(); });
+  $('#wlL').addEventListener('change', e => { WL.lvl = e.target.value; drawWL(); });
+  drawWL();
+  window.scrollTo(0, 0);
+}
+function drawWL(){
+  const q = WL.q.trim().toLowerCase();
+  const rows = WORDS.filter(w => (WL.lvl === 'all' || (WL.lvl === 'tricky' ? S.tricky.includes(w.n) : levelOf(w.n) === +WL.lvl))
+    && (!q || w.w.toLowerCase().includes(q) || w.d.toLowerCase().includes(q) || (w.alt || []).some(a => a.includes(q))));
+  $('#wlBody').innerHTML = rows.length ? rows.map(w => `<div class="wrow"><span class="n">${w.n}</span>
+    <span class="w">${esc(w.w)}<small>${esc(w.p)}${w.alt ? ` · or ${w.alt.map(esc).join(', ')}` : ''}</small></span>
+    <span class="d">${esc(w.d)}</span>
+    <span class="acts"><button data-act="sayN" data-n="${w.n}" aria-label="Hear ${esc(w.w)}">🔊</button><button class="${S.tricky.includes(w.n) ? 'on' : ''}" data-act="toggleTricky" data-n="${w.n}" aria-label="Toggle tricky">💪</button></span></div>`).join('')
+    : `<p class="muted center" style="padding:20px">No words match.</p>`;
+}
+ACT.wordList = () => { WL.from = S.mod !== undefined && document.querySelector('.setup') ? 'mod' : 'home'; wordList(); };
+ACT.wlBack = () => WL.from === 'mod' ? modSetup() : home();
+ACT.toggleTricky = (d, b) => { const n = +d.n; if (S.tricky.includes(n)) { removeTricky(n); b.classList.remove('on'); } else { addTricky(n); b.classList.add('on'); } };
+
+home();
+</script>
+</body>
+</html>
