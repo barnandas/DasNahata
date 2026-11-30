@@ -4,7 +4,7 @@ Our family's home for kids' projects, family builds and ideas to try.
 
 Live at **https://dasnahata.com**.
 
-Right now this is a static "coming soon" page (`index.html`). Every push to `main` deploys to Vercel automatically.
+The landing page is a single static file (`index.html`) with a Projects section linking to each project. The hero photos are placeholders from Unsplash, to be replaced with our own. Every push to `main` deploys to Vercel automatically.
 
 ## Edit locally
 

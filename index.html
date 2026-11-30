@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DasNahata — coming soon</title>
-<meta name="description" content="Our family's home for kids' projects, weekend builds and everything we make. Coming soon.">
+<title>DasNahata — our family projects</title>
+<meta name="description" content="Where our family keeps all our projects together: kids' projects, family builds and games.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,6 +54,13 @@
     margin: 0; font-family: Manrope, Inter, sans-serif;
     font-size: clamp(40px, 6vw, 60px); line-height: 1.04; font-weight: 800; letter-spacing: -0.02em;
   }
+  .cta {
+    align-self: flex-start; margin-top: 4px;
+    padding: 12px 18px; border-radius: 12px; background: var(--accent); color: #FFFFFF;
+    font-size: 15px; font-weight: 600; text-decoration: none;
+  }
+  .cta:hover { background: #1A43B8; }
+  .cta:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   .lede { margin: 0; font-size: 18px; line-height: 1.6; color: var(--muted); max-width: 500px; }
 
   .tiles {
@@ -61,17 +68,23 @@
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
   }
   .tile {
-    border-radius: 24px; padding: 20px;
+    position: relative; overflow: hidden; margin: 0;
+    border-radius: 24px; padding: 16px; background: #E4E7EC;
     display: flex; align-items: flex-end; min-height: 182px;
   }
+  .tile img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: block;
+  }
+  .tile figcaption { position: relative; }
   .tile.tall { grid-row: span 2; min-height: 380px; }
-  .tile span {
+  .tile figcaption {
     padding: 8px 12px; border-radius: 10px; background: #FFFFFF;
     font-size: 13px; font-weight: 600;
   }
-  .t1 { background: #DCE5FA; } .t1 span { color: #2A3F7A; }
-  .t2 { background: #FBE6DC; } .t2 span { color: #7A3A1E; }
-  .t3 { background: #DDF1E5; } .t3 span { color: #1E5A38; }
+  .t1 figcaption { color: #2A3F7A; }
+  .t2 figcaption { color: #7A3A1E; }
+  .t3 figcaption { color: #1E5A38; }
 
   .projects { padding-top: 8px; padding-bottom: 64px; }
   .projects h2 {
@@ -121,15 +134,26 @@
 
 <main class="wrap">
   <div class="copy">
-    <span class="pill"><i></i>Under construction</span>
-    <h1>We're building something. Together, obviously.</h1>
-    <p class="lede">Our family's home for kids' projects, weekend builds and everything we make is on its way. Check back soon.</p>
+    <span class="pill"><i></i>Family projects</span>
+    <h1>All our family projects, in one place.</h1>
+    <p class="lede">This is where we keep the things we make together: kids' projects, weekend builds, games for family nights and ideas we want to try.</p>
+    <a class="cta" href="#projects">See our projects ↓</a>
   </div>
 
-  <div class="tiles" aria-hidden="true">
-    <div class="tile tall t1"><span>Kids' projects</span></div>
-    <div class="tile t2"><span>Family builds</span></div>
-    <div class="tile t3"><span>Ideas to try</span></div>
+  <!-- Placeholder photos from Unsplash (free under the Unsplash License). Swap in our own family photos later. -->
+  <div class="tiles">
+    <figure class="tile tall t1">
+      <img src="https://images.unsplash.com/photo-1613950190144-4f2a84c75e8c?w=900&q=75&auto=format&fit=crop" alt="A child gluing paper scraps into a rainbow" loading="eager">
+      <figcaption>Kids' projects</figcaption>
+    </figure>
+    <figure class="tile t2">
+      <img src="https://images.unsplash.com/photo-1585980243496-fe29a36bd382?w=800&q=75&auto=format&fit=crop" alt="Kids gathered around a 3D printer" loading="eager">
+      <figcaption>Family builds</figcaption>
+    </figure>
+    <figure class="tile t3">
+      <img src="https://images.unsplash.com/photo-1637195141546-2469a5312504?w=800&q=75&auto=format&fit=crop" alt="A child drawing with crayons at a table" loading="eager">
+      <figcaption>Ideas to try</figcaption>
+    </figure>
   </div>
 </main>
 
