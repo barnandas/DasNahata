@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["sfo1"],
+  "rewrites": [
+    { "source": "/party/:code", "destination": "/api/party?view=invite&code=:code" },
+    { "source": "/party/:code/host", "destination": "/api/party?view=host&code=:code" },
+    { "source": "/party/:code/calendar.ics", "destination": "/api/party?view=ics&code=:code" },
+    { "source": "/party/:code/replies.csv", "destination": "/api/party?view=csv&code=:code" }
+  ]
+}
