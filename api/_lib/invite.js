@@ -3,7 +3,7 @@ import { esc, scriptJson, head, flower } from './shared.js';
 const css = `<style>
 .screen{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;isolation:isolate}
 html.mint{background:#B7EBD6}
-@media (min-width:600px){html,html.mint{background:#BDA3EC}.screen{background:#D3C1F5;overflow:hidden}#invite{overflow:clip}}
+@media (min-width:441px){html,html.mint{background:#BDA3EC}.screen{background:#D3C1F5;overflow:hidden}#invite{overflow:clip}}
 #envelope{justify-content:center;align-items:center;overflow:hidden;text-align:center;padding:48px 24px 140px}
 #envelope h1{font-size:46px;line-height:50px;margin-bottom:clamp(40px,14vh,130px)}
 .env{position:relative;display:block;width:340px;max-width:100%;height:240px;padding:0;border:0;background:none;color:#3A1B5C}
@@ -60,7 +60,7 @@ textarea{height:104px;resize:vertical}
 #done h2 + div + h2{margin-top:16px}
 #done .btns{margin-top:26px;display:grid;gap:12px}
 .meadow{margin-top:auto;position:relative;padding:74px 0 18px}
-.meadow svg{position:absolute;left:0;bottom:0;width:100%;height:170px}
+.meadow svg{position:absolute;left:0;bottom:0;width:100%;height:170px;overflow:visible}
 .meadow .link{position:relative}
 </style>
 `;
